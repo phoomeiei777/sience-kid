@@ -119,6 +119,35 @@ window.ScienceAudio = (function () {
         playTone(n, 'sine', 0.18, idx * 0.075, 0.14);
       });
     },
+    playWindWhoosh() {
+      playTone(340, 'sine', 0.14, 0, 0.08);
+      playTone(520, 'sine', 0.18, 0.08, 0.11);
+      playTone(680, 'triangle', 0.18, 0.16, 0.1);
+    },
+    playDisasterAlert() {
+      playTone(720, 'triangle', 0.12, 0, 0.11);
+      playTone(540, 'triangle', 0.12, 0.13, 0.11);
+      playTone(720, 'triangle', 0.14, 0.26, 0.11);
+    },
+    playEcoUpgrade() {
+      const notes = [440, 554.37, 659.25, 880];
+      notes.forEach((n, idx) => {
+        playTone(n, 'triangle', 0.16, idx * 0.065, 0.13);
+      });
+    },
+    playShutterSnap() {
+      playTone(980, 'triangle', 0.05, 0, 0.14);
+      playTone(620, 'sine', 0.07, 0.04, 0.11);
+    },
+    playRocketLaunch() {
+      playTone(180, 'sawtooth', 0.18, 0, 0.09);
+      playTone(320, 'triangle', 0.22, 0.1, 0.11);
+      playTone(540, 'sine', 0.24, 0.2, 0.12);
+    },
+    playRadarPing() {
+      playTone(1046.5, 'sine', 0.14, 0, 0.11);
+      playTone(1318.5, 'sine', 0.18, 0.12, 0.09);
+    },
     speakThai(text) {
       if (!('speechSynthesis' in window)) return false;
       window.speechSynthesis.cancel();
