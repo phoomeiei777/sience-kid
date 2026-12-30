@@ -62,6 +62,39 @@ window.ScienceAudio = (function () {
         playTone(n, 'triangle', 0.22, idx * 0.1, 0.16);
       });
     },
+    playMagnet() {
+      playTone(320, 'sine', 0.08, 0, 0.12);
+      playTone(620, 'triangle', 0.14, 0.06, 0.15);
+      playTone(880, 'sine', 0.12, 0.14, 0.12);
+    },
+    playHandPick() {
+      playTone(460, 'sine', 0.08, 0, 0.13);
+      playTone(680, 'sine', 0.11, 0.07, 0.13);
+    },
+    playSieve() {
+      playTone(420, 'triangle', 0.06, 0, 0.1);
+      playTone(510, 'triangle', 0.06, 0.06, 0.1);
+      playTone(600, 'triangle', 0.09, 0.12, 0.12);
+    },
+    playFilter() {
+      playTone(580, 'sine', 0.09, 0, 0.1);
+      playTone(740, 'sine', 0.12, 0.09, 0.12);
+      playTone(960, 'sine', 0.14, 0.17, 0.11);
+    },
+    playAlum() {
+      playTone(392, 'sine', 0.12, 0, 0.11);
+      playTone(523.25, 'sine', 0.14, 0.09, 0.13);
+      playTone(783.99, 'triangle', 0.2, 0.18, 0.14);
+    },
+    playCombo() {
+      const notes = [587.33, 739.99, 880, 1174.66];
+      notes.forEach((n, idx) => {
+        playTone(n, 'triangle', 0.16, idx * 0.065, 0.15);
+      });
+    },
+    playTickWarn() {
+      playTone(880, 'square', 0.05, 0, 0.05);
+    },
     speakThai(text) {
       if (!('speechSynthesis' in window)) return false;
       window.speechSynthesis.cancel();

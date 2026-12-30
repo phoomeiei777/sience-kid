@@ -27,13 +27,22 @@ window.ScienceStandalone = (function () {
       classroomLarge: savedPrefs.classroomLarge,
       progress: Store.loadProgress(),
       session: null,
-      timerId: null
+      timerId: null,
+      activeCleanup: null
     };
+
+    const isP6Unit = Boolean(Store.getUnitMeta(gameId));
 
     function clearActiveTimer() {
       if (state.timerId) {
         clearInterval(state.timerId);
         state.timerId = null;
+      }
+      if (typeof state.activeCleanup === 'function') {
+        try {
+          state.activeCleanup();
+        } catch (_) {}
+        state.activeCleanup = null;
       }
     }
 
@@ -55,10 +64,18 @@ window.ScienceStandalone = (function () {
           return state.view === 'play' && id === gameId;
         },
         setTimer(fn, ms) {
-          clearActiveTimer();
+          if (state.timerId) clearInterval(state.timerId);
           state.timerId = setInterval(fn, ms);
         },
-        clearTimer: clearActiveTimer,
+        clearTimer() {
+          if (state.timerId) {
+            clearInterval(state.timerId);
+            state.timerId = null;
+          }
+        },
+        registerCleanup(fn) {
+          state.activeCleanup = fn;
+        },
         render,
         finishGame
       };
@@ -78,30 +95,41 @@ window.ScienceStandalone = (function () {
       window.ScienceAudio.playFanfare();
 
       const s = state.session;
-      const { accuracy, summaryText } = game.getSummary(s);
+      const summary = game.getSummary(s);
+      const accuracy = typeof summary.accuracy === 'number' ? summary.accuracy : 1;
+      const summaryText = summary.summaryText || '';
 
-      let starsEarned = 1;
-      if (accuracy >= 0.8 && s.score > 0) starsEarned = 3;
-      else if (accuracy >= 0.5 && s.score > 0) starsEarned = 2;
-      else if (s.score === 0) starsEarned = 0;
+      let starsEarned = typeof summary.starsEarned === 'number' ? summary.starsEarned : 1;
+      if (typeof summary.starsEarned !== 'number') {
+        if (accuracy >= 0.8 && s.score > 0) starsEarned = 3;
+        else if (accuracy >= 0.5 && s.score > 0) starsEarned = 2;
+        else if (s.score === 0) starsEarned = 0;
+      }
 
       state.progress = Store.loadProgress();
-      state.progress.stars += starsEarned;
-      state.progress.gamesPlayed += 1;
-      state.progress.totalPoints += s.score;
+      let isNewBest = false;
 
-      const prevBest = state.progress.bestScores[gameId] || 0;
-      const isNewBest = s.score > prevBest;
-      if (isNewBest) state.progress.bestScores[gameId] = s.score;
+      if (isP6Unit) {
+        const rec = Store.recordUnitResult(state.progress, gameId, starsEarned, s.score);
+        isNewBest = rec.isNewBest;
+      } else {
+        state.progress.stars += starsEarned;
+        state.progress.gamesPlayed += 1;
+        state.progress.totalPoints += s.score;
 
-      const unlock = (id) => Store.unlockBadge(state.progress, id);
-      if (s.score > 0) unlock('first_win');
-      if (typeof game.checkBadges === 'function') {
-        game.checkBadges(s, starsEarned, unlock);
+        const prevBest = state.progress.bestScores[gameId] || 0;
+        isNewBest = s.score > prevBest;
+        if (isNewBest) state.progress.bestScores[gameId] = s.score;
+
+        const unlock = (id) => Store.unlockBadge(state.progress, id);
+        if (s.score > 0) unlock('first_win');
+        if (typeof game.checkBadges === 'function') {
+          game.checkBadges(s, starsEarned, unlock);
+        }
+        if (state.progress.stars >= 15) unlock('star_20');
+
+        Store.saveProgress(state.progress);
       }
-      if (state.progress.stars >= 15) unlock('star_20');
-
-      Store.saveProgress(state.progress);
 
       state.session.result = { starsEarned, summaryText, isNewBest };
       state.view = 'result';
@@ -177,23 +205,31 @@ window.ScienceStandalone = (function () {
       let stageHtml = '';
       if (state.view === 'play') {
         const rendered = game.render(createCtx());
-        stageHtml = UI.renderMeadowShell({
-          title: game.title,
-          centerArtKey: rendered.centerArtKey || game.artKey,
-          speakPayload: rendered.speakPayload || '',
-          bodyHtml: rendered.bodyHtml,
-          backAction: 'go-hub-page'
-        });
+        if (rendered.shellType === 'interactive') {
+          stageHtml = UI.renderInteractiveShell({ ...rendered, backAction: 'go-hub-page' });
+        } else {
+          stageHtml = UI.renderMeadowShell({
+            title: game.title,
+            centerArtKey: rendered.centerArtKey || game.artKey,
+            speakPayload: rendered.speakPayload || '',
+            bodyHtml: rendered.bodyHtml,
+            backAction: 'go-hub-page'
+          });
+        }
       } else {
         stageHtml = UI.renderResultView({
           game,
           session: state.session,
-          teamMode: state.teamMode,
+          teamMode: isP6Unit ? false : state.teamMode,
           backAction: 'go-hub-page'
         });
       }
 
-      root.innerHTML = `${renderToolbar()}<main id="main-content">${stageHtml}</main>`;
+      root.innerHTML = `${isP6Unit ? '' : renderToolbar()}<main id="main-content">${stageHtml}</main>`;
+
+      if (state.view === 'play' && typeof game.onMount === 'function') {
+        game.onMount(root, createCtx());
+      }
     }
 
     document.addEventListener('change', (e) => {
