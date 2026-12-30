@@ -3272,3 +3272,1100 @@
     display: none;
   }
 }
+
+
+/* ==================== UNIT 3: ROCK & FOSSIL LAB (.rf-*) ==================== */
+.rf-stage-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Big Readable Forge Order Card */
+.rf-order-card {
+  padding: 14px 16px;
+  border-radius: 22px;
+  background: var(--surface-white);
+  border: 3px solid #DDD6FE;
+  box-shadow: 0 5px 0 var(--sand-lip);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rf-order-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.rf-order-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #A78BFA, #7C3AED);
+  color: #FFFFFF;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+.rf-use-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #FEF3C7;
+  border: 2px solid #FCD34D;
+  color: #92400E;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.rf-clue-btn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #F5F3FF;
+  border: 2px solid #C4B5FD;
+  color: #5B21B6;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.78rem;
+}
+
+.rf-clue-btn.is-open {
+  background: #7C3AED;
+  border-color: #5B21B6;
+  color: #FFFFFF;
+}
+
+.rf-target-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.rf-target-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px 8px 10px;
+  border-radius: 18px;
+  border: 2.5px solid #DDD6FE;
+  background: #FAF5FF;
+  box-shadow: 0 3px 0 rgba(91, 33, 182, 0.12);
+}
+
+.rf-target-chip.tone-coral   { background: #FFF1F2; border-color: #FDA4AF; }
+.rf-target-chip.tone-amber   { background: #FFFBEB; border-color: #FCD34D; }
+.rf-target-chip.tone-emerald { background: #ECFDF5; border-color: #6EE7B7; }
+.rf-target-chip.tone-violet  { background: #F5F3FF; border-color: #C4B5FD; }
+
+.rf-target-thumb {
+  width: 60px;
+  height: 48px;
+  border-radius: 13px;
+  background: #FFFFFF;
+  border: 2px solid rgba(15, 23, 42, 0.08);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.rf-mini-rock-svg {
+  width: 54px;
+  height: 42px;
+  display: block;
+}
+
+.rf-target-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.rf-target-kicker {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.rf-target-name {
+  font-family: var(--font-heading);
+  font-size: 1.24rem;
+  line-height: 1.15;
+  color: var(--ink-espresso);
+}
+
+.rf-target-type {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #5B21B6;
+}
+
+.rf-clue-callout {
+  flex: 1;
+  min-width: 220px;
+  padding: 9px 13px;
+  border-radius: 15px;
+  background: #FFFBEB;
+  border: 2px dashed #F59E0B;
+  color: #92400E;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* 2.5D Rock Forge Chamber + Live Rock Cycle Diagram */
+.rf-forge-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: 12px;
+  align-items: stretch;
+}
+
+.rf-chamber-card {
+  position: relative;
+  border-radius: 24px;
+  padding: 12px 14px 14px;
+  border: 3px solid #C4B5FD;
+  background: linear-gradient(180deg, #312E81 0%, #4C1D95 55%, #1E1B4B 100%);
+  box-shadow: 0 7px 0 #3730A3, inset 0 3px 0 rgba(255, 255, 255, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rf-chamber-card.is-solved {
+  border-color: #4ADE80;
+  box-shadow: 0 7px 0 #15803D, 0 0 0 6px rgba(74, 222, 128, 0.28);
+}
+
+.rf-chamber-card.fx-melt .rf-chamber-glow,
+.rf-chamber-card.fx-magma_slow .rf-chamber-glow,
+.rf-chamber-card.fx-magma_fast .rf-chamber-glow {
+  background: radial-gradient(circle, rgba(249, 115, 22, 0.65) 0%, transparent 70%);
+  animation: rfPulseGlow 0.7s ease;
+}
+
+.rf-chamber-card.fx-sediment .rf-chamber-glow {
+  background: radial-gradient(circle, rgba(52, 211, 153, 0.55) 0%, transparent 70%);
+  animation: rfPulseGlow 0.7s ease;
+}
+
+.rf-chamber-card.fx-metamorph .rf-chamber-glow {
+  background: radial-gradient(circle, rgba(192, 132, 252, 0.7) 0%, transparent 70%);
+  animation: rfPulseGlow 0.7s ease;
+}
+
+.rf-chamber-card.fx-shake .rf-rock-pedestal {
+  animation: rfShakeRock 0.42s ease;
+}
+
+@keyframes rfPulseGlow {
+  0%   { transform: scale(0.75); opacity: 0.3; }
+  50%  { transform: scale(1.25); opacity: 1; }
+  100% { transform: scale(1); opacity: 0.75; }
+}
+
+@keyframes rfShakeRock {
+  0%, 100% { transform: translateX(0); }
+  25%      { transform: translateX(-8px) rotate(-3deg); }
+  50%      { transform: translateX(8px) rotate(3deg); }
+  75%      { transform: translateX(-4px); }
+}
+
+.rf-chamber-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  z-index: 2;
+}
+
+.rf-chamber-status {
+  color: #EDE9FE;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.rf-chamber-status strong {
+  color: #FDE047;
+  font-family: var(--font-heading);
+  font-size: 1rem;
+}
+
+.rf-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  color: #FFFFFF;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.76rem;
+}
+
+.rf-reset-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.rf-chamber-dome {
+  position: relative;
+  flex: 1;
+  min-height: 196px;
+  border-radius: 20px;
+  background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.18) 0%, rgba(15, 23, 42, 0.35) 100%);
+  border: 2.5px solid rgba(255, 255, 255, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.rf-chamber-glow {
+  position: absolute;
+  inset: 8px;
+  background: radial-gradient(circle, rgba(167, 139, 250, 0.38) 0%, transparent 68%);
+  pointer-events: none;
+}
+
+.rf-rock-pedestal {
+  position: relative;
+  z-index: 2;
+  width: 192px;
+  animation: rfRockPop 0.38s var(--clay-spring);
+}
+
+@keyframes rfRockPop {
+  0%   { transform: scale(0.76); opacity: 0.4; }
+  65%  { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.rf-rock-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.36));
+}
+
+.rf-pedestal-base {
+  width: 72%;
+  height: 18px;
+  margin-top: -12px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #64748B, #CBD5E1, #64748B);
+  border: 2.5px solid #334155;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+/* Live Rock Cycle Diagram */
+.rf-cycle-box {
+  border-radius: 24px;
+  padding: 12px 14px;
+  background: var(--surface-white);
+  border: 3px solid var(--sand-border);
+  box-shadow: 0 6px 0 var(--sand-lip);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.rf-cycle-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--ink-espresso);
+}
+
+.rf-cycle-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  color: var(--ink-body);
+}
+
+.rf-cycle-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.rf-cycle-legend .is-dot-cur {
+  background: #F59E0B;
+  border: 2px solid #92400E;
+}
+
+.rf-cycle-legend .is-dot-tgt {
+  background: #DCFCE7;
+  border: 2px dashed #16A34A;
+}
+
+.rf-cycle-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.rf-cycle-node rect {
+  fill: #F8FAFC;
+  stroke: #CBD5E1;
+  stroke-width: 2.5;
+  transition: all 0.22s ease;
+}
+
+.rf-cycle-node text {
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 700;
+  fill: #334155;
+}
+
+.rf-cycle-node.is-target rect {
+  fill: #DCFCE7;
+  stroke: #16A34A;
+  stroke-width: 3;
+  stroke-dasharray: 6 3;
+}
+
+.rf-cycle-node.is-target text {
+  fill: #15803D;
+}
+
+.rf-cycle-node.is-current rect {
+  fill: #FEF3C7;
+  stroke: #EA580C;
+  stroke-width: 3.5;
+  stroke-dasharray: none;
+}
+
+.rf-cycle-node.is-current text {
+  fill: #9A3412;
+}
+
+/* 5-Lever Dock (Melt / Cool Slow / Cool Fast / Sediment / Metamorph) */
+.rf-levers-dock {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rf-lever-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 12px 8px 10px;
+  border-radius: 20px;
+  background: #FFFFFF;
+  border: 2.5px solid var(--sand-border);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.9),
+    0 5px 0 var(--sand-lip),
+    0 8px 16px rgba(15, 23, 42, 0.08);
+  transition: transform 0.16s var(--clay-spring), border-color 0.16s ease;
+}
+
+.rf-lever-btn:hover:not(:disabled) {
+  transform: translateY(-4px);
+  border-color: #8B5CF6;
+}
+
+.rf-lever-btn:active:not(:disabled) {
+  transform: translateY(2px) scale(0.97);
+}
+
+.rf-lever-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.rf-lever-key {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 20px;
+  height: 20px;
+  border-radius: 7px;
+  background: #F1F5F9;
+  border: 1.5px solid #CBD5E1;
+  color: #475569;
+  font-family: var(--font-fun);
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.rf-lever-orb {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  color: #FFFFFF;
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16);
+}
+
+.rf-lever-orb.theme-coral   { background: linear-gradient(180deg, #FB7185, #E11D48); }
+.rf-lever-orb.theme-amber   { background: linear-gradient(180deg, #FBBF24, #EA580C); }
+.rf-lever-orb.theme-emerald { background: linear-gradient(180deg, #34D399, #059669); }
+.rf-lever-orb.theme-violet  { background: linear-gradient(180deg, #A78BFA, #7C3AED); }
+.rf-lever-orb.theme-sky     { background: linear-gradient(180deg, #38BDF8, #0284C7); }
+
+.rf-lever-name {
+  font-family: var(--font-heading);
+  font-size: 0.92rem;
+  color: var(--ink-espresso);
+  text-align: center;
+  line-height: 1.15;
+}
+
+.rf-lever-sub {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-align: center;
+  line-height: 1.15;
+}
+
+/* Feedback Bar */
+.rf-feedback-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 18px;
+  background: #FFFFFF;
+  border: 2.5px solid var(--sand-border);
+  box-shadow: 0 4px 0 var(--sand-lip);
+}
+
+.rf-feedback-box.is-solved,
+.rf-feedback-box.is-ok,
+.rf-feedback-box.is-step {
+  background: #F0FDF4;
+  border-color: #86EFAC;
+}
+
+.rf-feedback-box.is-warn {
+  background: #FFFBEB;
+  border-color: #FCD34D;
+}
+
+.rf-feedback-box.is-wrong {
+  background: #FFF1F2;
+  border-color: #FDA4AF;
+}
+
+.rf-fb-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: #EDE9FE;
+  color: #6D28D9;
+}
+
+.rf-feedback-box.is-solved .rf-fb-badge,
+.rf-feedback-box.is-ok .rf-fb-badge,
+.rf-feedback-box.is-step .rf-fb-badge {
+  background: #DCFCE7;
+  color: #15803D;
+}
+
+.rf-feedback-box.is-wrong .rf-fb-badge {
+  background: #FFE4E6;
+  color: #BE123C;
+}
+
+.rf-fb-copy {
+  flex: 1;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rf-fb-copy strong {
+  font-family: var(--font-heading);
+  font-size: 0.96rem;
+  color: var(--ink-espresso);
+}
+
+.rf-fb-copy span {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-body);
+}
+
+.rf-next-btn {
+  padding: 9px 16px;
+  font-size: 0.9rem;
+}
+
+/* Bridge Card (Stage 1 -> Stage 2) */
+.rf-bridge-card {
+  padding: 20px;
+  border-radius: 26px;
+  background: var(--surface-white);
+  border: 3px solid #DDD6FE;
+  box-shadow: 0 7px 0 var(--sand-lip);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.rf-bridge-title {
+  font-size: 1.38rem;
+}
+
+.rf-review-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.rf-review-rock-tile {
+  padding: 12px 8px;
+  border-radius: 18px;
+  background: #FAF5FF;
+  border: 2.5px solid #DDD6FE;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.rf-review-rock-svg {
+  width: 78px;
+  height: 62px;
+}
+
+.rf-review-type {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #6D28D9;
+}
+
+.rf-review-use {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-body);
+}
+
+.rf-big-cta {
+  padding: 12px 24px;
+  font-size: 1rem;
+}
+
+/* Mineral Bonus Card (Stage 1 -> 2 Bridge) */
+.rf-mineral-box {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #FFFBEB, #FAF5FF);
+  border: 2.5px dashed #A78BFA;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rf-mineral-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rf-mineral-body {
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  gap: 14px;
+  align-items: center;
+}
+
+.rf-mineral-art {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  padding: 10px;
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 2px solid #DDD6FE;
+}
+
+.rf-mineral-svg {
+  width: 86px;
+  height: 70px;
+}
+
+.rf-mineral-art strong {
+  font-family: var(--font-heading);
+  font-size: 0.96rem;
+  color: var(--ink-espresso);
+}
+
+.rf-mineral-art span {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-body);
+}
+
+.rf-mineral-quiz {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rf-mineral-q {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--ink-espresso);
+}
+
+.rf-mineral-options {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.rf-mineral-choice {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 2.5px solid var(--sand-border);
+  box-shadow: 0 3px 0 var(--sand-lip);
+  text-align: left;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: var(--ink-espresso);
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.rf-mineral-choice:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #7C3AED;
+}
+
+.rf-mineral-choice.is-correct {
+  background: #DCFCE7;
+  border-color: #16A34A;
+  color: #14532D;
+}
+
+.rf-mineral-choice.is-wrong {
+  background: #FFE4E6;
+  border-color: #E11D48;
+  color: #9F1239;
+}
+
+.rf-mineral-res {
+  padding: 8px 11px;
+  border-radius: 12px;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.rf-mineral-res.is-ok {
+  background: #DCFCE7;
+  color: #15803D;
+}
+
+.rf-mineral-res.is-warn {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+/* ==================== STAGE 2: CANVAS FOSSIL EXCAVATION ==================== */
+.rf-dig-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.rf-dig-board-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 4px solid #D6B88D;
+  background:
+    radial-gradient(circle at 50% 50%, #FEF3C7 0%, #FDE68A 58%, #E7C896 100%);
+  box-shadow:
+    inset 0 6px 14px rgba(120, 53, 15, 0.16),
+    0 7px 0 #B89B72;
+  user-select: none;
+}
+
+.rf-dig-board-wrap.tool-hammer {
+  cursor: crosshair;
+}
+
+.rf-dig-board-wrap.tool-brush {
+  cursor: grab;
+}
+
+.rf-dig-board-wrap.is-revealed {
+  border-color: #22C55E;
+  box-shadow: 0 7px 0 #15803D, 0 0 0 6px rgba(34, 197, 94, 0.24);
+  cursor: default;
+}
+
+.rf-fossil-bed {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  pointer-events: none;
+}
+
+.rf-fossil-svg {
+  width: 88%;
+  height: auto;
+  filter: drop-shadow(0 5px 10px rgba(69, 26, 3, 0.28));
+}
+
+.rf-dig-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  transition: opacity 0.45s ease;
+}
+
+.rf-dig-board-wrap.is-revealed .rf-dig-canvas {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rf-revealed-ribbon {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #16A34A;
+  color: #FFFFFF;
+  border: 2px solid #FFFFFF;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.84rem;
+  box-shadow: 0 4px 10px rgba(21, 128, 61, 0.3);
+}
+
+/* Right Panel while Digging */
+.rf-dig-status-panel,
+.rf-match-panel {
+  border-radius: 24px;
+  padding: 14px 16px;
+  background: var(--surface-white);
+  border: 3px solid var(--sand-border);
+  box-shadow: 0 6px 0 var(--sand-lip);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+
+.rf-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.96rem;
+  margin-bottom: 6px;
+}
+
+.rf-progress-head strong {
+  font-family: var(--font-fun);
+  font-size: 1.15rem;
+  color: #7C3AED;
+}
+
+.rf-progress-track {
+  height: 16px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  border: 2px solid #E2E8F0;
+  overflow: hidden;
+}
+
+.rf-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #A78BFA, #22C55E);
+  transition: width 0.14s ease;
+}
+
+.rf-dig-tip {
+  margin-top: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-body);
+}
+
+.rf-strata-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: #FFFBF4;
+  border: 2px solid var(--sand-border);
+}
+
+.rf-strata-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-espresso);
+}
+
+.rf-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border: 2px solid rgba(15, 23, 42, 0.2);
+  flex-shrink: 0;
+}
+
+.rf-swatch.is-rock { background: #7C6F64; }
+.rf-swatch.is-dust { background: #E8D5B7; }
+
+/* Environment Matching Cards */
+.rf-found-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.rf-found-title {
+  font-size: 1.18rem;
+  color: var(--ink-espresso);
+}
+
+.rf-found-rock {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #6D28D9;
+}
+
+.rf-match-prompt {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: var(--ink-espresso);
+}
+
+.rf-env-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rf-env-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 6px 9px;
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 2.5px solid var(--sand-border);
+  box-shadow: 0 4px 0 var(--sand-lip);
+  text-align: center;
+  transition: transform 0.16s var(--clay-spring), border-color 0.16s ease;
+}
+
+.rf-env-card:hover:not(:disabled) {
+  transform: translateY(-3px);
+  border-color: #7C3AED;
+}
+
+.rf-env-card.is-correct {
+  border-color: #16A34A;
+  background: #F0FDF4;
+  box-shadow: 0 4px 0 #15803D;
+}
+
+.rf-env-svg {
+  width: 100%;
+  height: auto;
+  border-radius: 11px;
+  display: block;
+}
+
+.rf-env-name {
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  line-height: 1.2;
+  color: var(--ink-espresso);
+}
+
+.rf-env-sub {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  line-height: 1.2;
+}
+
+/* Dig Tool Dock (Hammer / Brush) */
+.rf-dig-tools-dock {
+  width: 100%;
+  max-width: 560px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.rf-dig-tool-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 20px;
+  background: #FFFFFF;
+  border: 3px solid var(--sand-border);
+  box-shadow: 0 5px 0 var(--sand-lip);
+  text-align: left;
+  transition: transform 0.16s var(--clay-spring), border-color 0.16s ease;
+}
+
+.rf-dig-tool-btn.is-selected {
+  border-color: #7C3AED;
+  background: #FAF5FF;
+  transform: translateY(-3px);
+  box-shadow: 0 6px 0 #6D28D9;
+}
+
+.rf-dig-tool-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.rf-dig-tool-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.rf-dig-tool-txt strong {
+  font-family: var(--font-heading);
+  font-size: 0.98rem;
+  color: var(--ink-espresso);
+}
+
+.rf-dig-tool-txt span {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+/* ==================== UNIT 3 RESPONSIVE ==================== */
+@media (max-width: 780px) {
+  .rf-forge-grid,
+  .rf-dig-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .rf-levers-dock {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .rf-mineral-body {
+    grid-template-columns: 1fr;
+  }
+
+  .rf-review-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .rf-levers-dock {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rf-lever-btn:last-child {
+    grid-column: 1 / -1;
+  }
+  .rf-target-name {
+    font-size: 1.12rem;
+  }
+
+  .rf-env-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rf-env-card {
+    flex-direction: row;
+    text-align: left;
+    gap: 10px;
+    padding: 8px 10px;
+  }
+
+  .rf-env-svg {
+    width: 82px;
+    flex-shrink: 0;
+  }
+
+  .rf-dig-tools-dock {
+    grid-template-columns: 1fr;
+  }
+
+  .rf-lever-key {
+    display: none;
+  }
+}

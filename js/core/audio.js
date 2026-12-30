@@ -95,6 +95,30 @@ window.ScienceAudio = (function () {
     playTickWarn() {
       playTone(880, 'square', 0.05, 0, 0.05);
     },
+    playMagmaForge() {
+      playTone(180, 'sawtooth', 0.14, 0, 0.1);
+      playTone(260, 'triangle', 0.18, 0.09, 0.12);
+      playTone(440, 'sine', 0.2, 0.18, 0.13);
+    },
+    playPressCrunch() {
+      playTone(150, 'square', 0.1, 0, 0.09);
+      playTone(220, 'triangle', 0.14, 0.08, 0.12);
+      playTone(540, 'triangle', 0.18, 0.16, 0.14);
+    },
+    playHammerHit() {
+      playTone(210, 'triangle', 0.07, 0, 0.14);
+      playTone(130, 'sawtooth', 0.06, 0.03, 0.08);
+    },
+    playBrushSweep() {
+      playTone(640, 'sine', 0.05, 0, 0.06);
+      playTone(760, 'sine', 0.06, 0.04, 0.05);
+    },
+    playFossilReveal() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, idx) => {
+        playTone(n, 'sine', 0.18, idx * 0.075, 0.14);
+      });
+    },
     speakThai(text) {
       if (!('speechSynthesis' in window)) return false;
       window.speechSynthesis.cancel();
