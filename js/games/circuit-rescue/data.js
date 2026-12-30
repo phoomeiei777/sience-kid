@@ -172,6 +172,31 @@ window.SCIENCE_DATA.circuitRescue = (function () {
       `;
     }
 
+    if (partId === 'graphite') {
+      return `
+        <svg viewBox="0 0 88 46" class="cr-part-svg" aria-hidden="true">
+          <polygon points="10,23 22,16 74,16 74,30 22,30" fill="#FDE047" stroke="#A16207" stroke-width="2"/>
+          <polygon points="10,23 22,16 22,30" fill="#FDE68A" stroke="#A16207" stroke-width="1.8"/>
+          <polygon points="10,23 15,20 15,26" fill="#1E293B"/>
+          <rect x="24" y="21" width="54" height="4" rx="2" fill="#334155"/>
+          <circle cx="77" cy="23" r="3" fill="#1E293B"/>
+        </svg>
+      `;
+    }
+
+    if (partId === 'wood') {
+      return `
+        <svg viewBox="0 0 88 46" class="cr-part-svg" aria-hidden="true">
+          <rect x="10" y="14" width="68" height="18" rx="6" fill="#D97706" stroke="#78350F" stroke-width="2.2"/>
+          <path d="M18 20c14-3 26 3 44-1M22 27c16 2 28-3 46 0" fill="none" stroke="#92400E" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    if (partId === 'broken_bulb') {
+      return renderComponentSvg('bulb', { level: 'broken' });
+    }
+
     if (partId === 'eraser') {
       return `
         <svg viewBox="0 0 88 46" class="cr-part-svg" aria-hidden="true">
@@ -228,73 +253,120 @@ window.SCIENCE_DATA.circuitRescue = (function () {
       id: 'copper',
       name: 'ลวดทองแดง',
       shortName: 'ลวดทองแดง',
-      tag: 'วัสดุโลหะ',
+      tag: 'วัสดุทดสอบ',
       tone: 'coral',
-      isConductor: true
+      isConductor: true,
+      isTestMaterial: true
+    },
+    graphite: {
+      id: 'graphite',
+      name: 'ไส้ดินสอแกรไฟต์',
+      shortName: 'ไส้ดินสอ',
+      tag: 'วัสดุทดสอบ',
+      tone: 'slate',
+      isConductor: true,
+      isTestMaterial: true
     },
     nail: {
       id: 'nail',
       name: 'ตะปูเหล็ก',
       shortName: 'ตะปูเหล็ก',
-      tag: 'วัสดุโลหะ',
+      tag: 'วัสดุทดสอบ',
       tone: 'slate',
-      isConductor: true
+      isConductor: true,
+      isTestMaterial: true
     },
     eraser: {
       id: 'eraser',
       name: 'ยางลบ',
       shortName: 'ยางลบ',
-      tag: 'วัสดุยาง',
+      tag: 'วัสดุทดสอบ',
       tone: 'pink',
-      isConductor: false
+      isConductor: false,
+      isTestMaterial: true
     },
     ruler: {
       id: 'ruler',
       name: 'ไม้บรรทัดพลาสติก',
       shortName: 'ไม้บรรทัด',
-      tag: 'วัสดุพลาสติก',
+      tag: 'วัสดุทดสอบ',
       tone: 'emerald',
-      isConductor: false
+      isConductor: false,
+      isTestMaterial: true
+    },
+    wood: {
+      id: 'wood',
+      name: 'แท่งไม้แห้ง',
+      shortName: 'แท่งไม้แห้ง',
+      tag: 'วัสดุทดสอบ',
+      tone: 'amber',
+      isConductor: false,
+      isTestMaterial: true
+    },
+    broken_bulb: {
+      id: 'broken_bulb',
+      name: 'หลอดไส้ขาด',
+      shortName: 'หลอดไส้ขาด',
+      tag: 'ชำรุด!',
+      tone: 'pink',
+      isConductor: false,
+      isBroken: true
     }
   };
 
   const circuitMissions = [
     {
       id: 'closed_conductor',
-      stepLabel: 'ภารกิจ 1/3',
-      title: 'วงจรปิด & ตัวนำไฟฟ้า',
-      goal: 'ใส่ถ่านไฟฉาย สวิตช์ และเลือกวัสดุที่นำไฟฟ้าลงในช่องสะพาน แล้วสับสวิตช์ให้หลอดไฟสว่าง!',
-      hint: 'โลหะอย่างลวดทองแดงหรือตะปูเหล็กเป็นตัวนำไฟฟ้า ส่วนยางลบและพลาสติกเป็นฉนวนไฟฟ้า',
-      tray: ['battery', 'switch_part', 'copper', 'nail', 'eraser', 'ruler'],
+      stepLabel: 'ภารกิจ 1/4',
+      title: 'วงจรปิด & ตัวนำไฟฟ้า (ระวังลัดวงจร!)',
+      goal: 'เลือกวาง ถ่านไฟฉาย + หลอดไฟ + สวิตช์ + วัสดุที่นำไฟฟ้า ลงใน 4 ช่องให้ครบ แล้วสับสวิตช์เปิด (ON)',
+      hint: 'ต้องมีหลอดไฟคั่นในวงจรเพื่อไม่ให้ลัดวงจร ส่วนตัวนำไฟฟ้าคือ ลวดทองแดง ตะปูเหล็ก และไส้ดินสอแกรไฟต์!',
+      tray: ['battery', 'bulb', 'switch_part', 'copper', 'graphite', 'nail', 'eraser', 'ruler', 'wood'],
       slots: [
-        { id: 'source', label: 'ช่องถ่านไฟฉาย', accepts: ['battery'], x: 165, y: 245 },
-        { id: 'control', label: 'ช่องสวิตช์ไฟ', accepts: ['switch_part'], x: 475, y: 245 },
-        { id: 'bridge', label: 'สะพานทดสอบวัสดุ', accepts: ['copper', 'nail', 'eraser', 'ruler'], x: 475, y: 82 }
+        { id: 'top_left', label: 'ช่องที่ 1', accepts: ['battery', 'bulb', 'switch_part', 'copper', 'graphite', 'nail', 'eraser', 'ruler', 'wood'], x: 175, y: 82 },
+        { id: 'top_right', label: 'ช่องที่ 2', accepts: ['battery', 'bulb', 'switch_part', 'copper', 'graphite', 'nail', 'eraser', 'ruler', 'wood'], x: 465, y: 82 },
+        { id: 'bottom_left', label: 'ช่องที่ 3', accepts: ['battery', 'bulb', 'switch_part', 'copper', 'graphite', 'nail', 'eraser', 'ruler', 'wood'], x: 175, y: 245 },
+        { id: 'bottom_right', label: 'ช่องที่ 4', accepts: ['battery', 'bulb', 'switch_part', 'copper', 'graphite', 'nail', 'eraser', 'ruler', 'wood'], x: 465, y: 245 }
       ]
     },
     {
       id: 'series_battery',
-      stepLabel: 'ภารกิจ 2/3',
-      title: 'ต่อถ่านอนุกรมเพิ่มแสงสว่าง',
-      goal: 'ใส่ถ่าน 2 ก้อนเรียงขั้ว (+ ต่อ −) ให้ครบ เพื่อให้หลอดไฟสว่างจ้า 100%!',
-      hint: 'ถ้าใส่ถ่านก้อนที่ 2 แล้วขั้วชนกัน ให้กดปุ่ม "กลับขั้ว" บนช่องถ่านเพื่อให้เรียง (− → +) ต่อกัน',
-      tray: ['battery', 'wire'],
+      stepLabel: 'ภารกิจ 2/4',
+      title: 'ต่อถ่านอนุกรม 2 ก้อน + กันลัดวงจร',
+      goal: 'วางหลอดไฟและต่อถ่าน 2 ก้อนเรียงขั้ว (+ ต่อ −) ให้สว่างจ้า 100% (ระวัง! ลืมหลอดไฟจะลัดวงจร)',
+      hint: 'วางหลอดไฟ 1 ดวง + ถ่าน 2 ก้อน แล้วกดปุ่ม "กลับขั้ว" ให้ลูกศรขั้ว (− → +) เรียงไปทางเดียวกันทั้ง 2 ก้อน',
+      tray: ['battery', 'bulb', 'wire'],
       slots: [
-        { id: 'bat1', label: 'ช่องถ่านก้อนที่ 1', accepts: ['battery', 'wire'], x: 200, y: 245 },
-        { id: 'bat2', label: 'ช่องถ่านก้อนที่ 2', accepts: ['battery', 'wire'], x: 440, y: 245 }
+        { id: 'top_load', label: 'ช่องด้านบน', accepts: ['battery', 'bulb', 'wire'], x: 320, y: 84 },
+        { id: 'bat1', label: 'ช่องล่างซ้าย', accepts: ['battery', 'bulb', 'wire'], x: 200, y: 245 },
+        { id: 'bat2', label: 'ช่องล่างขวา', accepts: ['battery', 'bulb', 'wire'], x: 440, y: 245 }
       ]
     },
     {
       id: 'parallel_house',
-      stepLabel: 'ภารกิจ 3/3',
-      title: 'ต่อหลอดไฟขนาน + จำลองหลอดขาด',
-      goal: 'ต่อหลอดไฟ 2 ห้องและสายแยกกิ่งขนานให้สว่างครบทั้งบ้าน แล้วกดปุ่ม "จำลองหลอดขาด!" เพื่อทดสอบ',
-      hint: 'วงจรขนานมีสายไฟแยกเป็น 2 เส้นทาง เมื่อหลอดห้องนั่งเล่นขาด หลอดห้องนอนจะยังคงสว่างอยู่!',
+      stepLabel: 'ภารกิจ 3/4',
+      title: 'เลือกเดินสาย: อนุกรม vs ขนาน + จำลองหลอดขาด',
+      goal: 'วางหลอดไฟ 2 ห้อง เลือกรูปแบบการเดินสายที่ถูกต้อง แล้วกด "จำลองหลอดขาด!" ให้ห้องที่ 2 ยังสว่างอยู่!',
+      hint: 'แบบอนุกรมมีทางเดินไฟเส้นเดียว (ขาด 1 หลอดดับทั้งบ้าน) ต้องสลับเป็น "เดินสายแบบขนาน" แล้วค่อยจำลองหลอดขาด!',
       tray: ['bulb', 'wire'],
       slots: [
-        { id: 'bulb_living', label: 'หลอดห้องนั่งเล่น', accepts: ['bulb'], x: 320, y: 74 },
-        { id: 'bulb_bed', label: 'หลอดห้องนอน', accepts: ['bulb'], x: 320, y: 168 },
-        { id: 'branch_wire', label: 'สายแยกกิ่งขนาน', accepts: ['wire'], x: 510, y: 120 }
+        { id: 'bulb_living', label: 'ห้อง 1: ห้องนั่งเล่น', accepts: ['bulb', 'wire'], x: 320, y: 74 },
+        { id: 'bulb_bed', label: 'ห้อง 2: ห้องนอน', accepts: ['bulb', 'wire'], x: 320, y: 168 }
+      ]
+    },
+    {
+      id: 'debug_city',
+      stepLabel: 'ภารกิจ 4/4',
+      title: 'ซ่อมวงจรเมืองมืดที่พัง (หาจุดเสีย 3 จุด!)',
+      goal: 'วงจรบ้าน 2 ห้องนี้ไฟดับเพราะมีจุดเสียซ่อนอยู่ 3 จุด! ไล่ตรวจสอบ ซ่อมให้ครบ และสับสวิตช์หลัก ON เพื่อกู้เมือง',
+      hint: 'ตรวจครบ 3 จุด: (1) กด "กลับขั้ว" ถ่านก้อนขวา, (2) เปลี่ยนยางลบตรงสายหลักเป็นตัวนำไฟฟ้า, (3) เปลี่ยนหลอดไส้ขาดห้อง 1 เป็นหลอดใหม่ แล้วสับสวิตช์ ON!',
+      tray: ['bulb', 'copper', 'graphite', 'eraser', 'wood'],
+      slots: [
+        { id: 'bulb_living', label: 'ห้อง 1: ห้องนั่งเล่น', accepts: ['bulb', 'copper', 'graphite', 'eraser', 'wood'], x: 320, y: 74 },
+        { id: 'bulb_bed', label: 'ห้อง 2: ห้องนอน', accepts: ['bulb', 'copper', 'graphite', 'eraser', 'wood'], x: 320, y: 168 },
+        { id: 'feeder', label: 'จุดเชื่อมสายหลัก', accepts: ['bulb', 'copper', 'graphite', 'eraser', 'wood'], x: 108, y: 168 },
+        { id: 'bat1', label: 'ถ่านสถานี 1', accepts: ['battery'], locked: true, x: 226, y: 248 },
+        { id: 'bat2', label: 'ถ่านสถานี 2', accepts: ['battery'], locked: true, x: 414, y: 248 }
       ]
     }
   ];

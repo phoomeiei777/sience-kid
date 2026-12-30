@@ -5635,10 +5635,17 @@
   outline-offset: 2px;
 }
 
-.cr-topbar-toggle.is-slow {
+.cr-topbar-toggle.is-slow,
+.cr-topbar-toggle.is-hint-on {
   background: #FEF3C7;
   border-color: #FFFFFF;
   color: #92400E;
+}
+
+.cr-hint-hidden-note {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #64748B;
 }
 
 .cr-step-pill {
@@ -5896,6 +5903,44 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cr-board-shell.is-short-circuit {
+  border-color: #EF4444;
+  box-shadow: 0 0 0 5px rgba(239, 68, 68, 0.32), 0 7px 0 #7F1D1D;
+}
+
+.cr-wiring-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.cr-wiring-pill {
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 2.5px solid rgba(148, 163, 184, 0.55);
+  background: rgba(15, 23, 42, 0.65);
+  color: #E2E8F0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.cr-wiring-pill:hover {
+  transform: translateY(-1px);
+  border-color: #FDE047;
+}
+
+.cr-wiring-pill.active {
+  background: linear-gradient(180deg, #38BDF8, #0284C7);
+  border-color: #FFFFFF;
+  color: #FFFFFF;
+  box-shadow: 0 3px 0 #0369A1;
 }
 
 .cr-board-stage {
@@ -6072,10 +6117,11 @@
   line-height: 1.2;
 }
 
-.cr-status-box.is-info  { background: #E0F2FE; border-color: #7DD3FC; color: #0C4A6E; }
-.cr-status-box.is-ready { background: #FEF9C3; border-color: #FACC15; color: #713F12; }
-.cr-status-box.is-warn  { background: #FFE4E6; border-color: #FDA4AF; color: #881337; }
-.cr-status-box.is-ok    { background: #DCFCE7; border-color: #4ADE80; color: #14532D; }
+.cr-status-box.is-info   { background: #E0F2FE; border-color: #7DD3FC; color: #0C4A6E; }
+.cr-status-box.is-ready  { background: #FEF9C3; border-color: #FACC15; color: #713F12; }
+.cr-status-box.is-warn   { background: #FFE4E6; border-color: #FDA4AF; color: #881337; }
+.cr-status-box.is-danger { background: #FEE2E2; border-color: #EF4444; color: #7F1D1D; }
+.cr-status-box.is-ok     { background: #DCFCE7; border-color: #4ADE80; color: #14532D; }
 
 .cr-board-actions {
   display: flex;
@@ -6158,6 +6204,13 @@
 .cr-part-card:hover {
   transform: translateY(-2px);
   border-color: #38BDF8;
+}
+
+.cr-part-card.is-drag-selected {
+  border-color: #F59E0B;
+  background: #FFFBEB;
+  box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.35), 0 4px 0 #D97706;
+  transform: translateY(-2px) scale(1.03);
 }
 
 .cr-part-card:focus-visible {

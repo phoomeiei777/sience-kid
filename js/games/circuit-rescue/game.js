@@ -38,8 +38,8 @@
       {
         selector: '.cr-parts-tray',
         preferSide: 'top',
-        title: 'แตะ 1 ที หรือลากอุปกรณ์ลงช่อง',
-        desc: 'เลือกถ่าน สวิตช์ สายไฟ หรือวัสดุทดสอบจากถาดด้านล่าง แตะอุปกรณ์บนบอร์ดเพื่อถอดออกหรือสับสวิตช์ได้'
+        title: 'แตะเลือกแล้วแตะช่อง (หรือลากวาง)',
+        desc: 'แตะเลือกอุปกรณ์ที่ต้องการ แล้วแตะช่องบนบอร์ดที่จะวาง (หรือลากไปปล่อยลงช่องเอง) ระวังอย่าต่อลัดวงจรนะ!'
       },
       {
         selector: '.cr-board-actions',
@@ -161,6 +161,32 @@
     }
   }
 
+  /* ตั้งค่าเริ่มต้นของแต่ละภารกิจในบอร์ดต่อวงจร (รวมภารกิจ 4 ซ่อมวงจรที่มีจุดเสีย 3 จุด) */
+  function initCircuitMissionState(s, missionId) {
+    s.circuitSlots = {};
+    s.switchClosed = false;
+    s.batteryPolarity = { bat1: 1, bat2: 1, top_left: 1, top_right: 1, bottom_left: 1, bottom_right: 1, top_load: 1 };
+    s.bat2Initialized = false;
+    s.wiringMode = 'series'; // ภารกิจ 3 เริ่มจากอนุกรมเพื่อเทียบความต่างกับขนาน
+    s.simulatedBurnout = false;
+    s.selectedPartId = null;
+    s.circuitToast = null;
+
+    if (missionId === 'debug_city') {
+      /* 3 จุดเสียซ่อนพร้อมกัน: (1) ถ่าน bat2 กลับขั้ว, (2) ยางลบคั่นสายหลัก, (3) หลอดห้อง 1 ขาด + สวิตช์ปิด */
+      s.circuitSlots = {
+        bat1: 'battery',
+        bat2: 'battery',
+        feeder: 'eraser',
+        bulb_living: 'broken_bulb',
+        bulb_bed: 'bulb'
+      };
+      s.batteryPolarity.bat1 = 1;
+      s.batteryPolarity.bat2 = -1;
+      s.switchClosed = false;
+    }
+  }
+
   /* ==================== STAGE 2: CIRCUIT PHYSICS EVALUATOR ==================== */
   function evaluateCircuitMission(s) {
     const D = getData();
@@ -168,186 +194,425 @@
     const slots = s.circuitSlots || {};
 
     if (mission.id === 'closed_conductor') {
-      const hasBat = slots.source === 'battery';
-      const hasSw = slots.control === 'switch_part';
-      const bridgeId = slots.bridge || null;
-      const bridgePart = bridgeId ? D.circuitParts[bridgeId] : null;
+      const slotIds = mission.slots.map((sl) => sl.id);
+      const placed = slotIds.map((id) => ({ id, partId: slots[id] || null, part: slots[id] ? D.circuitParts[slots[id]] : null }));
+      const emptyCount = placed.filter((p) => !p.partId).length;
+      const batEntries = placed.filter((p) => p.partId === 'battery');
+      const bulbEntries = placed.filter((p) => p.partId === 'bulb');
+      const switchEntries = placed.filter((p) => p.partId === 'switch_part');
+      const testEntries = placed.filter((p) => p.part && p.part.isTestMaterial);
+      const insulatorEntry = placed.find((p) => p.part && !p.part.isConductor);
 
-      if (!hasBat || !hasSw || !bridgePart) {
-        const missing = [];
-        if (!hasBat) missing.push('ถ่านไฟฉาย');
-        if (!hasSw) missing.push('สวิตช์ไฟ');
-        if (!bridgePart) missing.push('วัสดุทดสอบบนสะพาน');
+      if (emptyCount > 0) {
         return {
           status: 'incomplete',
           isFlowing: false,
+          isShort: false,
           bulbLevel: 0,
           complete: false,
           tone: 'info',
-          headline: 'วงจรยังไม่ครบองค์ประกอบ',
-          detail: `ยังขาด: ${missing.join(', ')} (แตะหรือลากจากถาดด้านล่างได้เลย)`
+          headline: `วงจรยังเปิดอยู่ (วางครบแล้ว ${4 - emptyCount}/4 ช่อง)`,
+          detail: 'แตะเลือกอุปกรณ์ด้านล่างแล้วแตะช่องที่ต้องการวาง (หรือลากลงช่องเอง) ให้ครบทั้ง 4 ช่อง'
         };
       }
 
-      if (!bridgePart.isConductor) {
+      if (insulatorEntry) {
         return {
           status: 'insulator',
           isFlowing: false,
+          isShort: false,
           bulbLevel: 0,
           complete: false,
           tone: 'warn',
-          headline: `${bridgePart.name} เป็นฉนวนไฟฟ้า!`,
-          detail: 'กระแสไฟฟ้าไหลผ่านฉนวนไม่ได้ ลองเปลี่ยนเป็นวัสดุโลหะ (ตัวนำไฟฟ้า) แทนนะ'
+          headline: `${insulatorEntry.part.name} เป็นฉนวนไฟฟ้า!`,
+          detail: 'กระแสไฟฟ้าไหลผ่านฉนวนไม่ได้ ลองถอดออกแล้วเปลี่ยนเป็นวัสดุที่นำไฟฟ้าแทนนะ'
         };
       }
 
-      if (!s.switchClosed) {
+      if (batEntries.length === 0) {
+        return {
+          status: 'no_source',
+          isFlowing: false,
+          isShort: false,
+          bulbLevel: 0,
+          complete: false,
+          tone: 'warn',
+          headline: 'ยังไม่มีแหล่งกำเนิดไฟฟ้าในวงจร!',
+          detail: 'ต้องวางถ่านไฟฉายลงในวงจรด้วยเพื่อให้มีพลังงานไฟฟ้า'
+        };
+      }
+
+      if (switchEntries.length > 0 && !s.switchClosed) {
         return {
           status: 'switch_off',
           isFlowing: false,
+          isShort: false,
           bulbLevel: 0,
           complete: false,
           tone: 'ready',
-          headline: 'ต่ออุปกรณ์และตัวนำครบแล้ว!',
-          detail: 'ตอนนี้วงจรยังเปิดอยู่ กดปุ่ม "สับสวิตช์ ON" เพื่อปิดวงจรให้กระแสไฟไหลเลย'
+          headline: 'วางอุปกรณ์ครบ 4 ช่องแล้ว แต่สวิตช์ยังปิดอยู่',
+          detail: 'กดปุ่ม "สับสวิตช์เปิด (ON)" หรือแตะที่ตัวสวิตช์เพื่อทดสอบวงจรเลย!'
+        };
+      }
+
+      /* วงจรปิดสมบูรณ์และนำไฟฟ้าได้ -> ตรวจไฟฟ้าลัดวงจร (ไม่มีหลอดไฟคั่น!) */
+      if (bulbEntries.length === 0) {
+        return {
+          status: 'short_circuit',
+          isFlowing: true,
+          isShort: true,
+          bulbLevel: 0,
+          complete: false,
+          tone: 'danger',
+          headline: 'ไฟฟ้าลัดวงจร! ถ่านร้อนอันตรายมาก!',
+          detail: 'ต่อวงจรปิดครบโดยไม่มีหลอดไฟ (เครื่องใช้ไฟฟ้า) คั่น ทำให้กระแสไฟพุ่งแรงมาก รีบใส่หลอดไฟลงวงจรทันที!'
+        };
+      }
+
+      const conductorTest = testEntries.find((e) => e.part && e.part.isConductor);
+      if (switchEntries.length === 0 || !conductorTest) {
+        const missingNeed = [];
+        if (switchEntries.length === 0) missingNeed.push('สวิตช์ไฟ');
+        if (!conductorTest) missingNeed.push('วัสดุตัวนำไฟฟ้า 1 ชิ้น');
+        return {
+          status: 'partial_lit',
+          isFlowing: true,
+          isShort: false,
+          bulbLevel: 1,
+          complete: false,
+          tone: 'ready',
+          headline: 'หลอดไฟติดแล้ว! แต่ยังไม่ครบเงื่อนไขภารกิจ',
+          detail: `ลองปรับให้ในวงจรมีครบทั้ง ${missingNeed.join(' และ ')} ด้วยนะ!`
         };
       }
 
       return {
         status: 'lit',
         isFlowing: true,
+        isShort: false,
         bulbLevel: 2,
         complete: true,
         tone: 'ok',
-        headline: `วงจรปิดสมบูรณ์! ${bridgePart.name} นำไฟฟ้าได้`,
-        detail: 'กระแสไฟฟ้าไหลครบวงจรจากขั้วบวกผ่านหลอดไฟและตัวนำกลับเข้าขั้วลบ หลอดไฟสว่างแล้ว!'
+        headline: `วงจรปิดสมบูรณ์! ${conductorTest.part.name} เป็นตัวนำไฟฟ้า`,
+        detail:
+          conductorTest.partId === 'graphite'
+            ? 'ยอดเยี่ยม! ไส้ดินสอทำจากแกรไฟต์ แม้ไม่ใช่โลหะแต่ก็นำไฟฟ้าได้ (ข้อสอบ ป.6 ชอบออก!)'
+            : 'กระแสไฟฟ้าไหลครบวงจรผ่านหลอดไฟ สวิตช์ และตัวนำไฟฟ้าอย่างปลอดภัย หลอดไฟสว่างแล้ว!'
       };
     }
 
     if (mission.id === 'series_battery') {
-      const b1 = slots.bat1 || null;
-      const b2 = slots.bat2 || null;
-      const p1 = (s.batteryPolarity && s.batteryPolarity.bat1) || 1;
-      const p2 = (s.batteryPolarity && s.batteryPolarity.bat2) || 1;
+      const slotIds = mission.slots.map((sl) => sl.id);
+      const placed = slotIds.map((id) => ({ id, partId: slots[id] || null }));
+      const emptyCount = placed.filter((p) => !p.partId).length;
+      const batEntries = placed.filter((p) => p.partId === 'battery');
+      const bulbEntries = placed.filter((p) => p.partId === 'bulb');
 
-      if (!b1 || !b2) {
+      if (emptyCount > 0) {
         return {
           status: 'incomplete',
           isFlowing: false,
+          isShort: false,
           bulbLevel: 0,
           brightnessPct: 0,
           complete: false,
           tone: 'info',
-          headline: 'วางถ่านให้ครบทั้ง 2 ช่อง',
-          detail: 'ลองใส่ถ่าน 2 ก้อนแบบอนุกรม (หรือใส่ถ่าน 1 ก้อน + สายไฟ เพื่อเทียบความสว่างได้!)'
+          headline: `วงจรยังไม่ครบ (วางแล้ว ${3 - emptyCount}/3 ช่อง)`,
+          detail: 'วางหลอดไฟและถ่านไฟฉายให้ครบทั้ง 3 ช่อง (ลองเทียบถ่าน 1 ก้อนกับ 2 ก้อนได้!)'
         };
       }
 
-      const batCount = (b1 === 'battery' ? 1 : 0) + (b2 === 'battery' ? 1 : 0);
-      if (batCount === 0) {
+      if (batEntries.length === 0) {
         return {
           status: 'no_source',
           isFlowing: false,
+          isShort: false,
           bulbLevel: 0,
           brightnessPct: 0,
           complete: false,
           tone: 'warn',
-          headline: 'ยังไม่มีแหล่งกำเนิดไฟฟ้า!',
-          detail: 'สายไฟอย่างเดียวไม่มีพลังงานไฟฟ้า ต้องใส่ถ่านไฟฉายด้วยนะ'
+          headline: 'ยังไม่มีถ่านไฟฉายในวงจร!',
+          detail: 'ต้องใส่ถ่านไฟฉายเพื่อจ่ายพลังงานไฟฟ้าลงในวงจร'
         };
       }
 
-      if (batCount === 1) {
+      /* ตรวจขั้วถ่านรวม */
+      const netVoltage = batEntries.reduce((sum, b) => sum + ((s.batteryPolarity && s.batteryPolarity[b.id]) || 1), 0);
+
+      if (bulbEntries.length === 0) {
+        if (netVoltage === 0 && batEntries.length >= 2) {
+          return {
+            status: 'conflict',
+            isFlowing: false,
+            isShort: false,
+            bulbLevel: 0,
+            brightnessPct: 0,
+            complete: false,
+            tone: 'warn',
+            headline: 'ขั้วถ่านชนกัน และยังไม่มีหลอดไฟในวงจร!',
+            detail: 'ต้องใส่หลอดไฟ 1 ดวง และจัดขั้วถ่าน 2 ก้อนให้เรียงทิศทางเดียวกัน (+ ต่อ −)'
+          };
+        }
+        return {
+          status: 'short_circuit',
+          isFlowing: true,
+          isShort: true,
+          bulbLevel: 0,
+          brightnessPct: 0,
+          complete: false,
+          tone: 'danger',
+          headline: 'ไฟฟ้าลัดวงจร! ลืมใส่หลอดไฟลงในวงจร!',
+          detail: 'ต่อสายไฟเชื่อมถ่านตรงๆ โดยไม่มีหลอดไฟคั่น ทำให้กระแสไฟลัดวงจรจนถ่านร้อน รีบใส่หลอดไฟแทนสายไฟ!'
+        };
+      }
+
+      if (batEntries.length === 1) {
         return {
           status: 'dim',
           isFlowing: true,
+          isShort: false,
           bulbLevel: 1,
           brightnessPct: 50,
           complete: false,
           tone: 'ready',
-          headline: 'ถ่าน 1 ก้อน (1.5V) — ไฟสว่างเพียง 50%',
-          detail: 'สังเกตแสงยังหรี่อยู่ ลองเปลี่ยนสายไฟเป็นถ่านก้อนที่ 2 ต่อแบบอนุกรมเพื่อเพิ่มแรงดันเป็น 3V!'
+          headline: 'ถ่าน 1 ก้อน (1.5V) — หลอดไฟสว่างหรี่ 50%',
+          detail: 'ลองเปลี่ยนสายไฟเป็นถ่านก้อนที่ 2 ต่ออนุกรมกัน เพื่อเพิ่มแรงดันเป็น 3V ให้สว่าง 100%!'
         };
       }
 
-      /* ถ่านครบ 2 ก้อน -> ตรวจทิศทางขั้ว */
-      if (p1 !== p2) {
+      if (netVoltage === 0) {
         return {
           status: 'conflict',
           isFlowing: false,
+          isShort: false,
           bulbLevel: 0,
           brightnessPct: 0,
           complete: false,
           tone: 'warn',
-          headline: 'ขั้วถ่านหันชนกัน! แรงดันหักล้างกันไฟไม่ติด',
-          detail: 'การต่ออนุกรมต้องเรียงขั้วต่างชนิดชนกัน (+ ต่อ −) กดปุ่ม "กลับขั้ว" บนช่องถ่านให้หันทิศเดียวกัน!'
+          headline: 'ขั้วถ่านหันชนกัน! แรงดันหักล้างกันไฟดับ 0%',
+          detail: 'การต่ออนุกรมต้องเรียงขั้วต่างชนิดชนกัน (+ ต่อ −) กดปุ่ม "กลับขั้ว" บนช่องถ่านให้เรียงทิศทางเดียวกัน!'
         };
       }
 
       return {
         status: 'bright',
         isFlowing: true,
+        isShort: false,
         bulbLevel: 2,
         brightnessPct: 100,
         complete: true,
         tone: 'ok',
         headline: 'ต่อถ่านอนุกรมถูกต้อง (+ ต่อ −) สว่างจ้า 100%!',
-        detail: 'ถ่าน 2 ก้อนเรียงขั้วเสริมแรงดันกันเป็น 3V กระแสไฟไหลแรงขึ้น หลอดไฟสว่างจ้าเป็น 2 เท่า!'
+        detail: 'ถ่าน 2 ก้อนเรียงขั้วเสริมแรงดันเป็น 3V กระแสไฟไหลแรงขึ้น 2 เท่า หลอดไฟสว่างจ้า!'
       };
     }
 
-    /* Mission 3: parallel_house */
-    const hasLiving = slots.bulb_living === 'bulb';
-    const hasBed = slots.bulb_bed === 'bulb';
-    const hasBranch = slots.branch_wire === 'wire';
+    if (mission.id === 'parallel_house') {
+      const p1 = slots.bulb_living || null;
+      const p2 = slots.bulb_bed || null;
+      const isParallel = s.wiringMode === 'parallel';
 
-    const livingLit = hasLiving && !s.simulatedBurnout;
-    const bedLit = hasBed && hasBranch;
-    const bothWired = hasLiving && hasBed && hasBranch;
+      /* ถ้าเอาสายไฟล้วนมาแทนหลอดไฟจนเกิดทางลัดวงจร */
+      if (isParallel && (p1 === 'wire' || p2 === 'wire')) {
+        return {
+          status: 'short_circuit',
+          isShort: true,
+          livingLit: false,
+          bedLit: false,
+          bothBulbs: false,
+          complete: false,
+          tone: 'danger',
+          headline: 'ไฟฟ้าลัดวงจรในกิ่งขนาน!',
+          detail: 'วางสายไฟเปล่าข้ามกิ่งขนานโดยไม่มีหลอดไฟ กระแสไฟจะไหลลัดวงจรทั้งหมด! เปลี่ยนเป็นหลอดไฟนะ'
+        };
+      }
+      if (!isParallel && p1 === 'wire' && p2 === 'wire') {
+        return {
+          status: 'short_circuit',
+          isShort: true,
+          livingLit: false,
+          bedLit: false,
+          bothBulbs: false,
+          complete: false,
+          tone: 'danger',
+          headline: 'ไฟฟ้าลัดวงจร! ไม่มีหลอดไฟในวงจรเลย!',
+          detail: 'ต้องวางหลอดไฟลงในทั้ง 2 ห้อง ห้ามต่อสายไฟเปล่าลัดวงจรตรงๆ'
+        };
+      }
 
-    if (!bothWired) {
-      const missing = [];
-      if (!hasLiving) missing.push('หลอดห้องนั่งเล่น');
-      if (!hasBed) missing.push('หลอดห้องนอน');
-      if (!hasBranch) missing.push('สายแยกกิ่งขนาน');
+      const hasLiving = p1 === 'bulb';
+      const hasBed = p2 === 'bulb';
+      const bothBulbs = hasLiving && hasBed;
+
+      if (!bothBulbs) {
+        const missing = [];
+        if (!hasLiving) missing.push('หลอดห้องนั่งเล่น');
+        if (!hasBed) missing.push('หลอดห้องนอน');
+        return {
+          status: 'incomplete',
+          isShort: false,
+          livingLit: isParallel ? hasLiving && !s.simulatedBurnout : false,
+          bedLit: isParallel ? hasBed : false,
+          livingLevel: isParallel && hasLiving && !s.simulatedBurnout ? 2 : 0,
+          bedLevel: isParallel && hasBed ? 2 : 0,
+          bothBulbs: false,
+          complete: false,
+          tone: 'info',
+          headline: 'วางหลอดไฟให้ครบทั้ง 2 ห้องก่อนทดสอบ',
+          detail: `ยังขาด: ${missing.join(', ')} (เลือกหลอดไฟจากถาดด้านล่างแล้วแตะช่องห้องได้เลย)`
+        };
+      }
+
+      if (!isParallel) {
+        if (s.simulatedBurnout) {
+          return {
+            status: 'series_failed',
+            isShort: false,
+            livingLit: false,
+            bedLit: false,
+            livingLevel: 0,
+            bedLevel: 0,
+            bothBulbs: true,
+            complete: false,
+            tone: 'warn',
+            headline: 'ดับมืดทั้ง 2 ห้องเลย! (ข้อเสียของวงจรอนุกรม)',
+            detail: 'วงจรอนุกรมมีทางเดินไฟเส้นเดียว พอห้อง 1 ขาด ห้อง 2 ก็ดับไปด้วย ลองสลับเป็น "เดินสายแบบขนาน" แล้วทดสอบใหม่!'
+          };
+        }
+        return {
+          status: 'series_dim',
+          isShort: false,
+          livingLit: true,
+          bedLit: true,
+          livingLevel: 1,
+          bedLevel: 1,
+          bothBulbs: true,
+          complete: false,
+          tone: 'ready',
+          headline: 'ตอนนี้เดินสายแบบอนุกรม — สว่างหรี่ 50% ทั้ง 2 ห้อง',
+          detail: 'ลองกด "จำลองหลอดขาด! (ตัดห้อง 1)" ดูผลของแบบอนุกรม หรือสลับไปเป็น "เดินสายแบบขนาน" เพื่อเปรียบเทียบ!'
+        };
+      }
+
+      /* Parallel mode + both bulbs placed */
+      if (!s.simulatedBurnout) {
+        return {
+          status: 'ready_burnout',
+          isShort: false,
+          livingLit: true,
+          bedLit: true,
+          livingLevel: 2,
+          bedLevel: 2,
+          bothBulbs: true,
+          complete: false,
+          tone: 'ready',
+          headline: 'เดินสายแบบขนาน สว่างจ้า 100% ทั้ง 2 ห้องแล้ว!',
+          detail: 'กดปุ่ม "จำลองหลอดขาด! (ตัดห้อง 1)" เพื่อพิสูจน์ว่าวงจรขนานช่วยให้ห้องที่ 2 ยังสว่างอยู่!'
+        };
+      }
+
       return {
-        status: 'incomplete',
-        livingLit,
-        bedLit,
-        bothWired: false,
+        status: 'burnout_proven',
+        isShort: false,
+        livingLit: false,
+        bedLit: true,
+        livingLevel: 0,
+        bedLevel: 2,
+        bothBulbs: true,
+        complete: true,
+        tone: 'ok',
+        headline: 'พิสูจน์สำเร็จ! หลอดห้อง 1 ขาด แต่ห้อง 2 ยังสว่างจ้า!',
+        detail: 'วงจรขนานแยกเส้นทางกระแสไฟแต่ละห้อง ทำให้บ้านเรายังใช้ไฟห้องอื่นได้แม้หลอดหนึ่งจะขาด'
+      };
+    }
+
+    /* Mission 4: debug_city (ซ่อมวงจรเมืองมืดที่ซ่อนจุดเสีย 3 จุด) */
+    const p1 = (s.batteryPolarity && s.batteryPolarity.bat1) || 1;
+    const p2 = (s.batteryPolarity && s.batteryPolarity.bat2) || 1;
+    const polarityOk = p1 === p2;
+
+    const feederId = slots.feeder || null;
+    const feederPart = feederId ? D.circuitParts[feederId] : null;
+    const feederOk = Boolean(feederPart && feederPart.isConductor && feederId !== 'bulb');
+
+    const livingId = slots.bulb_living || null;
+    const bedId = slots.bulb_bed || null;
+    const livingPart = livingId ? D.circuitParts[livingId] : null;
+    const bedPart = bedId ? D.circuitParts[bedId] : null;
+
+    const livingShort = Boolean(livingPart && livingPart.isConductor && livingId !== 'bulb');
+    const bedShort = Boolean(bedPart && bedPart.isConductor && bedId !== 'bulb');
+    const powerLive = polarityOk && feederOk && s.switchClosed;
+
+    if (powerLive && (livingShort || bedShort)) {
+      return {
+        status: 'short_circuit',
+        isShort: true,
+        livingLit: false,
+        bedLit: false,
+        faultsLeft: 1,
         complete: false,
-        tone: 'info',
-        headline: 'ต่อหลอดไฟ 2 ห้องแบบขนานให้ครบก่อน',
-        detail: `ยังขาด: ${missing.join(', ')} (แตะหรือลากจากถาดด้านล่างลงช่องได้เลย)`
+        tone: 'danger',
+        headline: 'ไฟฟ้าลัดวงจรในห้อง! ห้ามใส่ตัวนำเปล่าแทนหลอดไฟ!',
+        detail: 'ในช่องห้องนั่งเล่นและห้องนอนต้องใส่ "หลอดไฟ" เท่านั้น ไม่ใช่ลวดหรือตัวนำเปล่า!'
       };
     }
 
-    if (!s.simulatedBurnout) {
+    const livingOk = livingId === 'bulb';
+    const bedOk = bedId === 'bulb';
+    const faultsLeft = (polarityOk ? 0 : 1) + (feederOk ? 0 : 1) + (livingOk && bedOk ? 0 : 1);
+
+    const livingLit = powerLive && livingOk;
+    const bedLit = powerLive && bedOk;
+
+    if (faultsLeft === 0 && s.switchClosed) {
       return {
-        status: 'ready_burnout',
+        status: 'repaired',
+        isShort: false,
         livingLit: true,
         bedLit: true,
-        bothWired: true,
-        complete: false,
-        tone: 'ready',
-        headline: 'สว่างครบทั้ง 2 ห้องแล้ว! ถึงเวลาทดสอบจริง',
-        detail: 'กดปุ่ม "จำลองหลอดขาด! (ตัดห้อง 1)" เพื่อพิสูจน์ว่าวงจรขนานช่วยให้ห้องที่ 2 ยังติดอยู่!'
+        faultsLeft: 0,
+        complete: true,
+        tone: 'ok',
+        headline: 'กู้ไฟฟ้าเมืองมืดสำเร็จ! ซ่อมครบทั้ง 3 จุดแล้ว!',
+        detail: 'ขั้วถ่านเรียงถูก (+→−), สายหลักนำไฟฟ้า, หลอดใหม่ทั้ง 2 ห้อง และสวิตช์ ON สว่างครบทั้งเมือง!'
       };
     }
 
+    if (faultsLeft === 0 && !s.switchClosed) {
+      return {
+        status: 'switch_off',
+        isShort: false,
+        livingLit: false,
+        bedLit: false,
+        faultsLeft: 0,
+        complete: false,
+        tone: 'ready',
+        headline: 'ซ่อมจุดเสียครบทั้ง 3 จุดแล้ว!',
+        detail: 'กดปุ่ม "สับสวิตช์หลักเปิด (ON)" เพื่อจ่ายไฟกู้เมืองมืดเลย!'
+      };
+    }
+
+    const partialMsg = bedLit && !livingLit
+      ? 'ห้อง 2 ติดสว่างแล้ว แต่ห้อง 1 ยังมืดอยู่!'
+      : !s.switchClosed
+      ? `ตรวจพบจุดเสียซ่อนอยู่ ${faultsLeft} จุด (และสวิตช์หลักยังปิดอยู่)`
+      : `สวิตช์เปิดแล้ว แต่ยังเหลือจุดเสียอีก ${faultsLeft} จุด`;
+
     return {
-      status: 'burnout_proven',
-      livingLit: false,
-      bedLit: true,
-      bothWired: true,
-      complete: true,
-      tone: 'ok',
-      headline: 'พิสูจน์สำเร็จ! หลอดห้อง 1 ขาด แต่ห้อง 2 ยังสว่างจ้า!',
-      detail: 'วงจรขนานมีเส้นทางเดินกระแสไฟแยกกันแต่ละห้อง ต่างจากวงจรอนุกรมที่ถ้าขาด 1 หลอดจะดับทั้งบ้าน'
+      status: 'debugging',
+      isShort: false,
+      livingLit,
+      bedLit,
+      faultsLeft,
+      complete: false,
+      tone: 'warn',
+      headline: partialMsg,
+      detail: 'ตรวจสอบขั้วถ่านสถานี, จุดเชื่อมสายหลัก, และหลอดไฟทั้ง 2 ห้อง (กดปุ่ม "คำใบ้" ด้านบนได้หากต้องการตัวช่วย)'
     };
   }
 
-  /* วางอุปกรณ์ลงช่องบนบอร์ดต่อวงจร (รองรับทั้งแตะ 1 ทีและลากวาง) */
+  /* วางอุปกรณ์ลงช่องบนบอร์ดต่อวงจร (โหมดเลือกแล้วแตะช่อง หรือ ลากวางลงช่องเป้าหมาย) */
   function placePartOnCircuit(partId, targetSlotId, ctx) {
     const s = ctx.session;
     const D = getData();
@@ -355,34 +620,41 @@
     const mission = D.circuitMissions[s.circuitIndex];
     if (!mission) return;
 
-    let slot = null;
-    if (targetSlotId) {
-      slot = mission.slots.find((sl) => sl.id === targetSlotId) || null;
-      if (!slot || !slot.accepts.includes(partId)) {
-        window.ScienceAudio.playWrong();
-        s.circuitToast = 'อุปกรณ์นี้ใส่ช่องนั้นไม่ได้ ลองวางในช่องที่ตรงชนิดนะ!';
-        ctx.render();
-        return;
-      }
-    } else {
-      /* โหมดแตะ 1 ที: หาช่องว่างที่รองรับก่อน ถ้าเต็มให้แทนที่ช่องที่รองรับได้ */
-      slot =
-        mission.slots.find((sl) => sl.accepts.includes(partId) && !s.circuitSlots[sl.id]) ||
-        mission.slots.find((sl) => sl.accepts.includes(partId) && s.circuitSlots[sl.id] !== partId) ||
-        null;
-      if (!slot) {
-        window.ScienceAudio.playClick();
-        return;
-      }
+    const slot = mission.slots.find((sl) => sl.id === targetSlotId) || null;
+    if (!slot) return;
+
+    if (slot.locked) {
+      window.ScienceAudio.playWrong();
+      s.circuitToast = 'ช่องถ่านสถานีล็อกไว้ — กดปุ่ม "กลับขั้ว" บนช่องนี้แทนการถอดนะ!';
+      ctx.render();
+      return;
     }
 
+    if (!slot.accepts.includes(partId)) {
+      window.ScienceAudio.playWrong();
+      s.circuitToast = 'อุปกรณ์นี้ใส่ช่องนั้นไม่ได้ ลองวางในช่องที่ตรงชนิดนะ!';
+      ctx.render();
+      return;
+    }
+
+    s._lastDropTs = performance.now();
+    s.selectedPartId = null;
+
     const wasDone = Boolean(s.circuitDone[mission.id]);
+    const prevBatCount = Object.values(s.circuitSlots).filter((v) => v === 'battery').length;
     s.circuitSlots[slot.id] = partId;
     s.circuitToast = null;
 
     /* ภารกิจ 2: เมื่อใส่ถ่านก้อนที่ 2 ครั้งแรก ให้เริ่มแบบกลับขั้วเพื่อสอนเรื่องขั้ว (+ ชน +) */
-    if (mission.id === 'series_battery' && slot.id === 'bat2' && partId === 'battery' && !s.bat2Initialized) {
-      s.batteryPolarity.bat2 = -1;
+    if (
+      mission.id === 'series_battery' &&
+      partId === 'battery' &&
+      prevBatCount === 1 &&
+      !s.bat2Initialized
+    ) {
+      const otherBatId = Object.keys(s.circuitSlots).find((k) => k !== slot.id && s.circuitSlots[k] === 'battery');
+      const otherPol = (otherBatId && s.batteryPolarity[otherBatId]) || 1;
+      s.batteryPolarity[slot.id] = otherPol * -1;
       s.bat2Initialized = true;
     }
 
@@ -392,7 +664,7 @@
     }
 
     const ev = evaluateCircuitMission(s);
-    if (ev.status === 'insulator' || ev.status === 'conflict') {
+    if (ev.isShort || ev.status === 'insulator' || ev.status === 'conflict') {
       playSparkWarnSfx();
       s.circuitMistakes += 1;
     } else if (ev.complete && !wasDone) {
@@ -400,7 +672,7 @@
       s.circuitScore += 25;
       s.score = s.staticScore + s.circuitScore + s.houseScore;
       playPowerUpSfx();
-    } else if (ev.isFlowing || ev.bothWired) {
+    } else if (ev.isFlowing || ev.bothBulbs || ev.bedLit || ev.livingLit) {
       playZapSfx();
     } else {
       window.ScienceAudio.playClick();
@@ -413,12 +685,22 @@
     const s = ctx.session;
     const D = getData();
     if (!s || s.phase !== 'circuit') return;
+    /* ป้องกัน click bubble หลังวางอุปกรณ์ด้วยแตะเลือก-แตะวาง */
+    if (s._lastDropTs && performance.now() - s._lastDropTs < 80) return;
+
     const mission = D.circuitMissions[s.circuitIndex];
     if (!mission) return;
+    const slot = mission.slots.find((sl) => sl.id === slotId);
+    if (!slot) return;
 
-    /* ในภารกิจ 1 ถ้าแตะที่สวิตช์ที่วางอยู่แล้ว ให้สับสวิตช์ ON/OFF ทันที! */
-    if (mission.id === 'closed_conductor' && slotId === 'control' && s.circuitSlots.control === 'switch_part') {
+    /* ถ้าแตะสวิตช์ที่วางอยู่แล้ว ให้สับสวิตช์ ON/OFF ทันที! */
+    if (s.circuitSlots[slotId] === 'switch_part') {
       toggleCircuitSwitch(ctx);
+      return;
+    }
+
+    if (slot.locked) {
+      flipBatteryPolarity(slotId, ctx);
       return;
     }
 
@@ -435,7 +717,14 @@
     const D = getData();
     if (!s || s.phase !== 'circuit') return;
     const mission = D.circuitMissions[s.circuitIndex];
-    if (!mission || mission.id !== 'closed_conductor' || s.circuitSlots.control !== 'switch_part') return;
+    if (!mission) return;
+
+    if (mission.id === 'closed_conductor') {
+      const hasSw = Object.values(s.circuitSlots).includes('switch_part');
+      if (!hasSw) return;
+    } else if (mission.id !== 'debug_city') {
+      return;
+    }
 
     const wasDone = Boolean(s.circuitDone[mission.id]);
     s.switchClosed = !s.switchClosed;
@@ -446,7 +735,7 @@
       s.circuitScore += 25;
       s.score = s.staticScore + s.circuitScore + s.houseScore;
       playPowerUpSfx();
-    } else if (ev.status === 'insulator') {
+    } else if (ev.isShort || ev.status === 'insulator') {
       playSparkWarnSfx();
       s.circuitMistakes += 1;
     } else {
@@ -461,7 +750,8 @@
     const D = getData();
     if (!s || s.phase !== 'circuit') return;
     const mission = D.circuitMissions[s.circuitIndex];
-    if (!mission || mission.id !== 'series_battery' || s.circuitSlots[slotId] !== 'battery') return;
+    if (!mission || s.circuitSlots[slotId] !== 'battery') return;
+    if (mission.id !== 'series_battery' && mission.id !== 'debug_city') return;
 
     const wasDone = Boolean(s.circuitDone[mission.id]);
     s.batteryPolarity[slotId] = (s.batteryPolarity[slotId] || 1) * -1;
@@ -472,12 +762,28 @@
       s.circuitScore += 25;
       s.score = s.staticScore + s.circuitScore + s.houseScore;
       playPowerUpSfx();
-    } else if (ev.status === 'conflict') {
+    } else if (ev.isShort || ev.status === 'conflict') {
       playSparkWarnSfx();
     } else {
       playZapSfx();
     }
 
+    ctx.render();
+  }
+
+  function setParallelWiringMode(mode, ctx) {
+    const s = ctx.session;
+    const D = getData();
+    if (!s || s.phase !== 'circuit') return;
+    const mission = D.circuitMissions[s.circuitIndex];
+    if (!mission || mission.id !== 'parallel_house') return;
+    if (mode !== 'series' && mode !== 'parallel') return;
+    if (s.wiringMode === mode) return;
+
+    s.wiringMode = mode;
+    s.simulatedBurnout = false;
+    s.circuitToast = null;
+    playZapSfx();
     ctx.render();
   }
 
@@ -489,18 +795,21 @@
     if (!mission || mission.id !== 'parallel_house') return;
 
     const pre = evaluateCircuitMission(s);
-    if (!pre.bothWired) return;
+    if (!pre.bothBulbs) return;
 
     const wasDone = Boolean(s.circuitDone[mission.id]);
     s.simulatedBurnout = !s.simulatedBurnout;
+    const post = evaluateCircuitMission(s);
 
-    if (s.simulatedBurnout) {
+    if (post.complete) {
       if (!wasDone) {
         s.circuitDone[mission.id] = true;
-        s.circuitScore += 30;
+        s.circuitScore += 25;
         s.score = s.staticScore + s.circuitScore + s.houseScore;
       }
       playPowerUpSfx();
+    } else if (post.status === 'series_failed') {
+      playSparkWarnSfx();
     } else {
       window.ScienceAudio.playClick();
     }
@@ -510,17 +819,13 @@
 
   function startCircuitPhase(ctx) {
     const s = ctx.session;
+    const D = getData();
     if (!s) return;
     teardownActive(s);
     window.ScienceAudio.playClick();
     s.phase = 'circuit';
     s.circuitIndex = 0;
-    s.circuitSlots = {};
-    s.switchClosed = false;
-    s.batteryPolarity = { bat1: 1, bat2: 1 };
-    s.bat2Initialized = false;
-    s.simulatedBurnout = false;
-    s.circuitToast = null;
+    initCircuitMissionState(s, D.circuitMissions[0].id);
     s.tourStage = 'circuit';
     s.tourStep = 0;
     s.tourActive = !hasSeenTour('circuit');
@@ -535,12 +840,7 @@
 
     if (s.circuitIndex + 1 < D.circuitMissions.length) {
       s.circuitIndex += 1;
-      s.circuitSlots = {};
-      s.switchClosed = false;
-      s.batteryPolarity = { bat1: 1, bat2: 1 };
-      s.bat2Initialized = false;
-      s.simulatedBurnout = false;
-      s.circuitToast = null;
+      initCircuitMissionState(s, D.circuitMissions[s.circuitIndex].id);
       ctx.render();
     } else {
       startHousePhase(ctx);
@@ -1026,9 +1326,12 @@
       } else if (placedId === 'switch_part') {
         svgHtml = D.renderComponentSvg('switch_part', { closed: s.switchClosed });
       } else if (placedId === 'bulb') {
-        let lvl = 0;
+        let lvl = ev.bulbLevel || 0;
         if (mission.id === 'parallel_house') {
-          if (slot.id === 'bulb_living') lvl = s.simulatedBurnout ? 'broken' : ev.livingLit ? 2 : 0;
+          if (slot.id === 'bulb_living') lvl = s.simulatedBurnout ? 'broken' : ev.livingLevel || 0;
+          else if (slot.id === 'bulb_bed') lvl = ev.bedLevel || 0;
+        } else if (mission.id === 'debug_city') {
+          if (slot.id === 'bulb_living') lvl = ev.livingLit ? 2 : 0;
           else if (slot.id === 'bulb_bed') lvl = ev.bedLit ? 2 : 0;
         }
         svgHtml = D.renderComponentSvg('bulb', { level: lvl });
@@ -1037,14 +1340,18 @@
       }
     }
 
-    const canFlip = mission.id === 'series_battery' && placedId === 'battery';
-    const isInsulatorBad =
-      mission.id === 'closed_conductor' && slot.id === 'bridge' && part && !part.isConductor;
-    const isPolarityBad = mission.id === 'series_battery' && ev.status === 'conflict' && placedId === 'battery';
+    const canFlip =
+      (mission.id === 'series_battery' || mission.id === 'debug_city') && placedId === 'battery';
+    const isInsulatorBad = Boolean(part && !part.isConductor && !part.isBroken && (mission.id === 'closed_conductor' || mission.id === 'debug_city'));
+    const isBrokenBad = Boolean(part && part.isBroken);
+    const isPolarityBad =
+      (mission.id === 'series_battery' && ev.status === 'conflict' && placedId === 'battery') ||
+      (mission.id === 'debug_city' && placedId === 'battery' && s.batteryPolarity.bat1 !== s.batteryPolarity.bat2);
+    const isShortSlot = Boolean(ev.isShort && placedId);
 
     return `
       <div
-        class="cr-slot-wrap ${placedId ? 'is-filled' : 'is-empty'} ${isInsulatorBad || isPolarityBad ? 'is-error-slot' : ''}"
+        class="cr-slot-wrap ${placedId ? 'is-filled' : 'is-empty'} ${isInsulatorBad || isBrokenBad || isPolarityBad || isShortSlot ? 'is-error-slot' : ''}"
         style="left:${leftPct}%; top:${topPct}%;"
         data-drop-zone="${slot.id}"
       >
@@ -1053,7 +1360,7 @@
           class="cr-slot-btn"
           data-action="cr-slot-tap"
           data-slot-id="${slot.id}"
-          title="${UI.escapeAttr(placedId ? `${part.name} (แตะเพื่อ${placedId === 'switch_part' ? 'สับสวิตช์' : 'ถอดออก'})` : slot.label)}"
+          title="${UI.escapeAttr(placedId ? `${part.name} (แตะเพื่อ${slot.locked ? 'กลับขั้ว' : placedId === 'switch_part' ? 'สับสวิตช์' : 'ถอดออก'})` : slot.label)}"
         >
           ${
             placedId
@@ -1083,13 +1390,22 @@
 
   function renderCircuitSvgBoard(mission, s, ev) {
     const D = getData();
+    const shortAlertSvg = ev.isShort
+      ? `
+        <g class="cr-short-alert-svg" transform="translate(320, 162)">
+          <rect x="-126" y="-22" width="252" height="44" rx="14" fill="#DC2626" stroke="#FEF08A" stroke-width="3"/>
+          <text x="0" y="6" text-anchor="middle" font-size="16" font-weight="800" fill="#FFFFFF" font-family="Prompt,sans-serif">ไฟฟ้าลัดวงจร! (SHORT CIRCUIT)</text>
+        </g>
+      `
+      : '';
 
     if (mission.id === 'closed_conductor') {
-      const flowCls = ev.isFlowing ? 'cr-wire-flow is-flowing' : 'cr-wire-flow';
+      const flowCls = ev.isFlowing ? (ev.isShort ? 'cr-wire-flow is-flowing is-fast is-short' : 'cr-wire-flow is-flowing') : 'cr-wire-flow';
+      const wireStroke = ev.isShort ? '#EF4444' : ev.isFlowing ? '#F59E0B' : '#64748B';
+      const dotStroke = ev.isShort ? '#FCA5A5' : '#FEF08A';
       const loopD = 'M 100 82 H 540 V 245 H 100 Z';
       return `
-        <svg viewBox="0 0 640 320" class="cr-board-svg" role="img" aria-label="บอร์ดต่อวงจรปิดและทดสอบตัวนำไฟฟ้า">
-          <!-- ลายตารางแผ่นวงจร -->
+        <svg viewBox="0 0 640 320" class="cr-board-svg" role="img" aria-label="บอร์ดต่อวงจรปิดแบบช่องอเนกประสงค์">
           <defs>
             <pattern id="crGridPat" width="24" height="24" patternUnits="userSpaceOnUse">
               <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="1"/>
@@ -1098,31 +1414,28 @@
           <rect width="640" height="320" rx="20" fill="#0F2942"/>
           <rect width="640" height="320" rx="20" fill="url(#crGridPat)"/>
 
-          <!-- เส้นสายไฟทองแดง -->
           <path d="${loopD}" fill="none" stroke="#334155" stroke-width="14" stroke-linejoin="round"/>
-          <path d="${loopD}" fill="none" stroke="${ev.isFlowing ? '#F59E0B' : '#64748B'}" stroke-width="6" stroke-linejoin="round"/>
-          <path d="${loopD}" fill="none" class="${flowCls}" stroke="#FEF08A" stroke-width="5" stroke-dasharray="10 14" stroke-linecap="round"/>
+          <path d="${loopD}" fill="none" stroke="${wireStroke}" stroke-width="6" stroke-linejoin="round"/>
+          <path d="${loopD}" fill="none" class="${flowCls}" stroke="${dotStroke}" stroke-width="5" stroke-dasharray="10 14" stroke-linecap="round"/>
 
-          <!-- หลอดไฟติดประจำบอร์ด (บนซ้าย) -->
-          <g transform="translate(133, 46)">
-            ${
-              ev.bulbLevel >= 1
-                ? `<circle cx="32" cy="28" r="44" fill="#FDE047" opacity="0.28"/>`
-                : ''
-            }
-            <svg x="0" y="0" width="64" height="64" viewBox="0 0 64 64">${D.renderComponentSvg('bulb', { level: ev.bulbLevel })}</svg>
-          </g>
-          <text x="165" y="132" text-anchor="middle" font-size="13" font-weight="700" fill="#E2E8F0" font-family="Prompt,sans-serif">หลอดไฟ</text>
+          <text x="320" y="166" text-anchor="middle" font-size="13" font-weight="700" fill="#94A3B8" font-family="Prompt,sans-serif">
+            ${ev.isShort ? '' : 'วงจรแบบช่องอเนกประสงค์ (วางได้ทุกช่อง — ระวังลัดวงจร!)'}
+          </text>
+          ${shortAlertSvg}
         </svg>
       `;
     }
 
     if (mission.id === 'series_battery') {
       const flowCls = ev.isFlowing
-        ? ev.bulbLevel === 2
+        ? ev.isShort
+          ? 'cr-wire-flow is-flowing is-fast is-short'
+          : ev.bulbLevel === 2
           ? 'cr-wire-flow is-flowing is-fast'
           : 'cr-wire-flow is-flowing'
         : 'cr-wire-flow';
+      const wireStroke = ev.isShort ? '#EF4444' : ev.isFlowing ? '#F59E0B' : '#64748B';
+      const dotStroke = ev.isShort ? '#FCA5A5' : '#FEF08A';
       const loopD = 'M 100 84 H 540 V 245 H 100 Z';
       return `
         <svg viewBox="0 0 640 320" class="cr-board-svg" role="img" aria-label="บอร์ดต่อถ่านไฟฉายแบบอนุกรม">
@@ -1135,74 +1448,137 @@
           <rect width="640" height="320" rx="20" fill="url(#crGridPat2)"/>
 
           <path d="${loopD}" fill="none" stroke="#334155" stroke-width="14" stroke-linejoin="round"/>
-          <path d="${loopD}" fill="none" stroke="${ev.isFlowing ? '#F59E0B' : '#64748B'}" stroke-width="6" stroke-linejoin="round"/>
-          <path d="${loopD}" fill="none" class="${flowCls}" stroke="#FEF08A" stroke-width="5" stroke-dasharray="10 14" stroke-linecap="round"/>
-
-          <!-- หลอดไฟหลักตรงกลางด้านบน -->
-          <g transform="translate(288, 44)">
-            ${
-              ev.bulbLevel === 2
-                ? `<circle cx="32" cy="28" r="54" fill="#FDE047" opacity="0.38"/>`
-                : ev.bulbLevel === 1
-                ? `<circle cx="32" cy="28" r="34" fill="#FDE68A" opacity="0.22"/>`
-                : ''
-            }
-            <svg x="0" y="0" width="64" height="64" viewBox="0 0 64 64">${D.renderComponentSvg('bulb', { level: ev.bulbLevel })}</svg>
-          </g>
+          <path d="${loopD}" fill="none" stroke="${wireStroke}" stroke-width="6" stroke-linejoin="round"/>
+          <path d="${loopD}" fill="none" class="${flowCls}" stroke="${dotStroke}" stroke-width="5" stroke-dasharray="10 14" stroke-linecap="round"/>
 
           <!-- มาตรวัดความสว่าง -->
-          <g transform="translate(432, 34)">
-            <rect x="0" y="0" width="166" height="46" rx="12" fill="rgba(15,23,42,0.75)" stroke="#38BDF8" stroke-width="2"/>
-            <text x="83" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#BAE6FD" font-family="Prompt,sans-serif">ความสว่างของหลอดไฟ</text>
+          <g transform="translate(237, 140)">
+            <rect x="0" y="0" width="166" height="46" rx="12" fill="rgba(15,23,42,0.82)" stroke="${ev.isShort ? '#EF4444' : '#38BDF8'}" stroke-width="2"/>
+            <text x="83" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#BAE6FD" font-family="Prompt,sans-serif">
+              ${ev.brightnessPct === 100 ? 'สว่างจ้า 100% (3V)' : ev.brightnessPct === 50 ? 'สว่างหรี่ 50% (1.5V)' : 'ความสว่าง 0%'}
+            </text>
             <rect x="14" y="26" width="138" height="10" rx="5" fill="#334155"/>
             <rect x="14" y="26" width="${Math.round((ev.brightnessPct || 0) * 1.38)}" height="10" rx="5" fill="${ev.brightnessPct === 100 ? '#FDE047' : '#F59E0B'}"/>
           </g>
-
-          <text x="320" y="132" text-anchor="middle" font-size="13" font-weight="700" fill="#FEF08A" font-family="Prompt,sans-serif">
-            ${ev.brightnessPct === 100 ? 'สว่างจ้า 100% (3V)' : ev.brightnessPct === 50 ? 'สว่างหรี่ 50% (1.5V)' : 'หลอดไฟดับ (0%)'}
-          </text>
+          ${shortAlertSvg}
         </svg>
       `;
     }
 
-    /* Mission 3: parallel_house (วงจรขนาน 2 กิ่ง) */
-    const branchTopD = 'M 108 248 V 74 H 510 V 248 H 108';
-    const branchBotD = 'M 108 248 V 168 H 510 V 248 H 108';
-    const livingCls = ev.livingLit ? 'cr-wire-flow is-flowing is-fast' : 'cr-wire-flow';
-    const bedCls = ev.bedLit ? 'cr-wire-flow is-flowing is-fast' : 'cr-wire-flow';
+    if (mission.id === 'parallel_house') {
+      const isParallel = s.wiringMode === 'parallel';
+      if (!isParallel) {
+        /* โหมดเดินสายแบบอนุกรม (ลูปเดียวผ่านห้อง 1 -> ห้อง 2) */
+        const seriesD = 'M 108 248 V 74 H 510 V 168 H 158 V 168 H 510 V 248 H 108';
+        const singleLoopD = 'M 108 248 V 74 H 510 V 168 H 148 V 248 H 108';
+        const flowing = ev.livingLit && ev.bedLit;
+        const flowCls = ev.isShort ? 'cr-wire-flow is-flowing is-fast is-short' : flowing ? 'cr-wire-flow is-flowing' : 'cr-wire-flow';
+        const wireStroke = ev.isShort ? '#EF4444' : flowing ? '#F59E0B' : '#64748B';
+        return `
+          <svg viewBox="0 0 640 320" class="cr-board-svg" role="img" aria-label="บอร์ดต่อหลอดไฟแบบอนุกรม 2 ห้อง">
+            <defs>
+              <pattern id="crGridPat3s" width="24" height="24" patternUnits="userSpaceOnUse">
+                <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="1"/>
+              </pattern>
+            </defs>
+            <rect width="640" height="320" rx="20" fill="#0F2942"/>
+            <rect width="640" height="320" rx="20" fill="url(#crGridPat3s)"/>
+
+            <rect x="172" y="28" width="296" height="84" rx="14" fill="${ev.livingLit ? 'rgba(253,224,71,0.10)' : 'rgba(255,255,255,0.04)'}" stroke="${ev.livingLit ? '#FDE68A' : 'rgba(148,163,184,0.28)'}" stroke-width="2" stroke-dasharray="5 5"/>
+            <text x="186" y="48" font-size="12" font-weight="700" fill="${ev.livingLit ? '#FEF08A' : '#94A3B8'}" font-family="Prompt,sans-serif">ห้องที่ 1 (สายอนุกรมเส้นเดียวกัน)</text>
+
+            <rect x="172" y="122" width="296" height="84" rx="14" fill="${ev.bedLit ? 'rgba(253,224,71,0.10)' : 'rgba(255,255,255,0.04)'}" stroke="${ev.bedLit ? '#FDE68A' : 'rgba(148,163,184,0.28)'}" stroke-width="2" stroke-dasharray="5 5"/>
+            <text x="186" y="142" font-size="12" font-weight="700" fill="${ev.bedLit ? '#FEF08A' : '#94A3B8'}" font-family="Prompt,sans-serif">ห้องที่ 2 (สายอนุกรมเส้นเดียวกัน)</text>
+
+            <path d="${singleLoopD}" fill="none" stroke="#334155" stroke-width="12" stroke-linejoin="round"/>
+            <path d="${singleLoopD}" fill="none" stroke="${wireStroke}" stroke-width="5" stroke-linejoin="round"/>
+            <path d="${singleLoopD}" fill="none" class="${flowCls}" stroke="${ev.isShort ? '#FCA5A5' : '#FEF08A'}" stroke-width="4.5" stroke-dasharray="10 14" stroke-linecap="round"/>
+
+            <g transform="translate(272, 224)">
+              <svg x="0" y="0" width="96" height="48" viewBox="0 0 88 46">${D.renderComponentSvg('battery', { reversed: false })}</svg>
+            </g>
+            <text x="320" y="294" text-anchor="middle" font-size="12" font-weight="700" fill="#FDE68A" font-family="Prompt,sans-serif">โหมดปัจจุบัน: เดินสายแบบอนุกรม (ทางเดินไฟ 1 เส้น)</text>
+            ${shortAlertSvg}
+          </svg>
+        `;
+      }
+
+      /* โหมดเดินสายแบบขนาน (2 กิ่งแยกอิสระ) */
+      const branchTopD = 'M 108 248 V 74 H 510 V 248 H 108';
+      const branchBotD = 'M 108 248 V 168 H 510 V 248 H 108';
+      const livingCls = ev.isShort ? 'cr-wire-flow is-flowing is-fast is-short' : ev.livingLit ? 'cr-wire-flow is-flowing is-fast' : 'cr-wire-flow';
+      const bedCls = ev.isShort ? 'cr-wire-flow is-flowing is-fast is-short' : ev.bedLit ? 'cr-wire-flow is-flowing is-fast' : 'cr-wire-flow';
+
+      return `
+        <svg viewBox="0 0 640 320" class="cr-board-svg" role="img" aria-label="บอร์ดต่อหลอดไฟแบบขนาน 2 ห้อง">
+          <defs>
+            <pattern id="crGridPat3p" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="640" height="320" rx="20" fill="#0F2942"/>
+          <rect width="640" height="320" rx="20" fill="url(#crGridPat3p)"/>
+
+          <rect x="172" y="28" width="296" height="84" rx="14" fill="${ev.livingLit ? 'rgba(253,224,71,0.14)' : 'rgba(255,255,255,0.04)'}" stroke="${ev.livingLit ? '#FDE047' : 'rgba(148,163,184,0.28)'}" stroke-width="2" stroke-dasharray="5 5"/>
+          <text x="186" y="48" font-size="12" font-weight="700" fill="${ev.livingLit ? '#FEF08A' : '#94A3B8'}" font-family="Prompt,sans-serif">ห้องที่ 1: ห้องนั่งเล่น (กิ่งขนานบน)</text>
+
+          <rect x="172" y="122" width="296" height="84" rx="14" fill="${ev.bedLit ? 'rgba(253,224,71,0.14)' : 'rgba(255,255,255,0.04)'}" stroke="${ev.bedLit ? '#FDE047' : 'rgba(148,163,184,0.28)'}" stroke-width="2" stroke-dasharray="5 5"/>
+          <text x="186" y="142" font-size="12" font-weight="700" fill="${ev.bedLit ? '#FEF08A' : '#94A3B8'}" font-family="Prompt,sans-serif">ห้องที่ 2: ห้องนอน (กิ่งขนานล่าง)</text>
+
+          <path d="${branchTopD}" fill="none" stroke="#334155" stroke-width="12" stroke-linejoin="round"/>
+          <path d="${branchTopD}" fill="none" stroke="${ev.isShort ? '#EF4444' : ev.livingLit ? '#F59E0B' : '#64748B'}" stroke-width="5" stroke-linejoin="round"/>
+          <path d="${branchTopD}" fill="none" class="${livingCls}" stroke="${ev.isShort ? '#FCA5A5' : '#FEF08A'}" stroke-width="4.5" stroke-dasharray="10 14" stroke-linecap="round"/>
+
+          <path d="${branchBotD}" fill="none" stroke="#334155" stroke-width="12" stroke-linejoin="round"/>
+          <path d="${branchBotD}" fill="none" stroke="${ev.isShort ? '#EF4444' : ev.bedLit ? '#F59E0B' : '#64748B'}" stroke-width="5" stroke-linejoin="round"/>
+          <path d="${branchBotD}" fill="none" class="${bedCls}" stroke="${ev.isShort ? '#FCA5A5' : '#FEF08A'}" stroke-width="4.5" stroke-dasharray="10 14" stroke-linecap="round"/>
+
+          <g transform="translate(272, 224)">
+            <svg x="0" y="0" width="96" height="48" viewBox="0 0 88 46">${D.renderComponentSvg('battery', { reversed: false })}</svg>
+          </g>
+          <text x="320" y="294" text-anchor="middle" font-size="12" font-weight="700" fill="#86EFAC" font-family="Prompt,sans-serif">โหมดปัจจุบัน: เดินสายแบบขนาน (แยก 2 เส้นทางอิสระ)</text>
+          ${shortAlertSvg}
+        </svg>
+      `;
+    }
+
+    /* Mission 4: debug_city (ซ่อมวงจรเมืองมืด 2 ห้อง + ถ่านสถานี 2 ก้อน + จุดเชื่อมสายหลัก) */
+    const branchTopD = 'M 108 248 V 74 H 526 V 248 H 108';
+    const branchBotD = 'M 108 248 V 168 H 526 V 248 H 108';
+    const livingCls = ev.isShort ? 'cr-wire-flow is-flowing is-fast is-short' : ev.livingLit ? 'cr-wire-flow is-flowing is-fast' : 'cr-wire-flow';
+    const bedCls = ev.isShort ? 'cr-wire-flow is-flowing is-fast is-short' : ev.bedLit ? 'cr-wire-flow is-flowing is-fast' : 'cr-wire-flow';
 
     return `
-      <svg viewBox="0 0 640 320" class="cr-board-svg" role="img" aria-label="บอร์ดต่อหลอดไฟแบบขนาน 2 ห้อง">
+      <svg viewBox="0 0 640 320" class="cr-board-svg" role="img" aria-label="บอร์ดซ่อมวงจรเมืองมืดที่มีจุดเสีย 3 จุด">
         <defs>
-          <pattern id="crGridPat3" width="24" height="24" patternUnits="userSpaceOnUse">
+          <pattern id="crGridPat4" width="24" height="24" patternUnits="userSpaceOnUse">
             <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="1"/>
           </pattern>
         </defs>
         <rect width="640" height="320" rx="20" fill="#0F2942"/>
-        <rect width="640" height="320" rx="20" fill="url(#crGridPat3)"/>
+        <rect width="640" height="320" rx="20" fill="url(#crGridPat4)"/>
 
-        <!-- ป้ายแบ่งห้อง -->
-        <rect x="172" y="28" width="296" height="84" rx="14" fill="${ev.livingLit ? 'rgba(253,224,71,0.14)' : 'rgba(255,255,255,0.04)'}" stroke="${ev.livingLit ? '#FDE047' : 'rgba(148,163,184,0.28)'}" stroke-width="2" stroke-dasharray="5 5"/>
-        <text x="186" y="48" font-size="12" font-weight="700" fill="${ev.livingLit ? '#FEF08A' : '#94A3B8'}" font-family="Prompt,sans-serif">ห้องที่ 1: ห้องนั่งเล่น (กิ่งขนานบน)</text>
+        <rect x="190" y="28" width="286" height="82" rx="14" fill="${ev.livingLit ? 'rgba(253,224,71,0.16)' : 'rgba(255,255,255,0.04)'}" stroke="${ev.livingLit ? '#FDE047' : 'rgba(148,163,184,0.28)'}" stroke-width="2" stroke-dasharray="5 5"/>
+        <text x="204" y="48" font-size="12" font-weight="700" fill="${ev.livingLit ? '#FEF08A' : '#94A3B8'}" font-family="Prompt,sans-serif">โซน 1: ห้องนั่งเล่น</text>
 
-        <rect x="172" y="122" width="296" height="84" rx="14" fill="${ev.bedLit ? 'rgba(253,224,71,0.14)' : 'rgba(255,255,255,0.04)'}" stroke="${ev.bedLit ? '#FDE047' : 'rgba(148,163,184,0.28)'}" stroke-width="2" stroke-dasharray="5 5"/>
-        <text x="186" y="142" font-size="12" font-weight="700" fill="${ev.bedLit ? '#FEF08A' : '#94A3B8'}" font-family="Prompt,sans-serif">ห้องที่ 2: ห้องนอน (กิ่งขนานล่าง)</text>
+        <rect x="190" y="122" width="286" height="82" rx="14" fill="${ev.bedLit ? 'rgba(253,224,71,0.16)' : 'rgba(255,255,255,0.04)'}" stroke="${ev.bedLit ? '#FDE047' : 'rgba(148,163,184,0.28)'}" stroke-width="2" stroke-dasharray="5 5"/>
+        <text x="204" y="142" font-size="12" font-weight="700" fill="${ev.bedLit ? '#FEF08A' : '#94A3B8'}" font-family="Prompt,sans-serif">โซน 2: ห้องนอน</text>
 
-        <!-- เส้นสายไฟกิ่งบน -->
         <path d="${branchTopD}" fill="none" stroke="#334155" stroke-width="12" stroke-linejoin="round"/>
-        <path d="${branchTopD}" fill="none" stroke="${ev.livingLit ? '#F59E0B' : '#64748B'}" stroke-width="5" stroke-linejoin="round"/>
-        <path d="${branchTopD}" fill="none" class="${livingCls}" stroke="#FEF08A" stroke-width="4.5" stroke-dasharray="10 14" stroke-linecap="round"/>
+        <path d="${branchTopD}" fill="none" stroke="${ev.isShort ? '#EF4444' : ev.livingLit ? '#F59E0B' : '#64748B'}" stroke-width="5" stroke-linejoin="round"/>
+        <path d="${branchTopD}" fill="none" class="${livingCls}" stroke="${ev.isShort ? '#FCA5A5' : '#FEF08A'}" stroke-width="4.5" stroke-dasharray="10 14" stroke-linecap="round"/>
 
-        <!-- เส้นสายไฟกิ่งล่าง -->
         <path d="${branchBotD}" fill="none" stroke="#334155" stroke-width="12" stroke-linejoin="round"/>
-        <path d="${branchBotD}" fill="none" stroke="${ev.bedLit ? '#F59E0B' : '#64748B'}" stroke-width="5" stroke-linejoin="round"/>
-        <path d="${branchBotD}" fill="none" class="${bedCls}" stroke="#FEF08A" stroke-width="4.5" stroke-dasharray="10 14" stroke-linecap="round"/>
+        <path d="${branchBotD}" fill="none" stroke="${ev.isShort ? '#EF4444' : ev.bedLit ? '#F59E0B' : '#64748B'}" stroke-width="5" stroke-linejoin="round"/>
+        <path d="${branchBotD}" fill="none" class="${bedCls}" stroke="${ev.isShort ? '#FCA5A5' : '#FEF08A'}" stroke-width="4.5" stroke-dasharray="10 14" stroke-linecap="round"/>
 
-        <!-- แหล่งจ่ายไฟ 3V ด้านล่าง -->
-        <g transform="translate(272, 224)">
-          <svg x="0" y="0" width="96" height="48" viewBox="0 0 88 46">${D.renderComponentSvg('battery', { reversed: false })}</svg>
+        <!-- ป้ายสถานะสวิตช์หลัก -->
+        <g transform="translate(486, 134)">
+          <rect x="0" y="0" width="80" height="46" rx="12" fill="${s.switchClosed ? '#15803D' : '#9F1239'}" stroke="#FFFFFF" stroke-width="2"/>
+          <text x="40" y="20" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF" font-family="Prompt,sans-serif">สวิตช์หลัก</text>
+          <text x="40" y="36" text-anchor="middle" font-size="12" font-weight="800" fill="#FEF08A" font-family="Fredoka,sans-serif">${s.switchClosed ? 'ON' : 'OFF'}</text>
         </g>
-        <text x="320" y="294" text-anchor="middle" font-size="12" font-weight="700" fill="#BAE6FD" font-family="Prompt,sans-serif">แหล่งจ่ายไฟบ้าน (3V)</text>
+        ${shortAlertSvg}
       </svg>
     `;
   }
@@ -1223,7 +1599,7 @@
             type="button"
             class="cr-part-card tone-${part.tone}"
             data-drag-item="${partId}"
-            aria-label="วาง ${UI.escapeAttr(part.name)} ลงบนบอร์ด"
+            aria-label="เลือกหรือลาก ${UI.escapeAttr(part.name)} ลงบนบอร์ด"
           >
             ${D.renderComponentSvg(partId)}
             <strong class="cr-part-name">${part.shortName}</strong>
@@ -1233,9 +1609,37 @@
       })
       .join('');
 
+    let wiringBarHtml = '';
+    if (mission.id === 'parallel_house') {
+      wiringBarHtml = `
+        <div class="cr-wiring-toggle" role="group" aria-label="เลือกรูปแบบการเดินสายไฟ">
+          <button
+            type="button"
+            id="cr-wire-series-btn"
+            class="cr-wiring-pill ${s.wiringMode === 'series' ? 'active' : ''}"
+            data-action="cr-set-wiring"
+            data-mode="series"
+            aria-pressed="${s.wiringMode === 'series' ? 'true' : 'false'}"
+          >
+            <span>เดินสายแบบอนุกรม</span>
+          </button>
+          <button
+            type="button"
+            id="cr-wire-parallel-btn"
+            class="cr-wiring-pill ${s.wiringMode === 'parallel' ? 'active' : ''}"
+            data-action="cr-set-wiring"
+            data-mode="parallel"
+            aria-pressed="${s.wiringMode === 'parallel' ? 'true' : 'false'}"
+          >
+            <span>เดินสายแบบขนาน</span>
+          </button>
+        </div>
+      `;
+    }
+
     let actionBtnsHtml = '';
     if (mission.id === 'closed_conductor') {
-      const hasSwitch = s.circuitSlots.control === 'switch_part';
+      const hasSwitch = Object.values(s.circuitSlots).includes('switch_part');
       actionBtnsHtml = `
         <button
           type="button"
@@ -1253,12 +1657,24 @@
         <button
           type="button"
           id="cr-burnout-btn"
-          class="tactile-btn ${s.simulatedBurnout ? 'btn-green' : 'btn-gold'} cr-action-btn ${ev.status === 'ready_burnout' ? 'is-pulse-cta' : ''}"
+          class="tactile-btn ${s.simulatedBurnout ? 'btn-green' : 'btn-gold'} cr-action-btn ${ev.status === 'ready_burnout' || ev.status === 'series_dim' ? 'is-pulse-cta' : ''}"
           data-action="cr-simulate-burnout"
-          ${ev.bothWired ? '' : 'disabled'}
+          ${ev.bothBulbs ? '' : 'disabled'}
         >
           ${Art.icon('bolt_circuit', 'svg-icon-sm')}
           <span>${s.simulatedBurnout ? 'ซ่อมหลอดห้อง 1 กลับคืน' : 'จำลองหลอดขาด! (ตัดห้อง 1)'}</span>
+        </button>
+      `;
+    } else if (mission.id === 'debug_city') {
+      actionBtnsHtml = `
+        <button
+          type="button"
+          id="cr-switch-btn"
+          class="tactile-btn ${s.switchClosed ? 'btn-green' : 'btn-gold'} cr-action-btn"
+          data-action="cr-toggle-switch"
+        >
+          ${Art.icon('toggle_switch', 'svg-icon-sm')}
+          <span>${s.switchClosed ? 'สวิตช์หลัก: เปิด (ON)' : 'สับสวิตช์หลักเปิด (ON)'}</span>
         </button>
       `;
     }
@@ -1283,13 +1699,18 @@
         <div class="cr-mission-banner tone-sky">
           <div class="cr-mission-top">
             <span class="cr-step-pill">ช่วง 2/3 • ${mission.stepLabel}</span>
-            <span class="cr-hint-chip">${Art.icon('bulb_hint', 'svg-icon-xs')} <span>${mission.hint}</span></span>
+            ${
+              s.showCircuitHint
+                ? `<span id="cr-circuit-hint-chip" class="cr-hint-chip">${Art.icon('bulb_hint', 'svg-icon-xs')} <span>${mission.hint}</span></span>`
+                : `<span class="cr-hint-hidden-note">กดปุ่ม "คำใบ้" ด้านบนหากต้องการตัวช่วย</span>`
+            }
           </div>
           <h2 class="cr-mission-title">${mission.title}</h2>
           <p class="cr-mission-goal">${mission.goal}</p>
         </div>
 
-        <div class="cr-board-shell">
+        <div class="cr-board-shell ${ev.isShort ? 'is-short-circuit' : ''}">
+          ${wiringBarHtml}
           <div class="cr-board-stage">
             ${renderCircuitSvgBoard(mission, s, ev)}
             <div class="cr-slots-layer">${slotsHtml}</div>
@@ -1297,7 +1718,7 @@
 
           <div class="cr-board-footer">
             <div class="cr-status-box is-${ev.tone}" role="status">
-              ${ev.tone === 'ok' ? Art.icon('check_circle', 'svg-icon-sm') : Art.icon('bulb_hint', 'svg-icon-sm')}
+              ${ev.tone === 'ok' ? Art.icon('check_circle', 'svg-icon-sm') : ev.isShort ? Art.icon('shield_alert', 'svg-icon-sm') : Art.icon('bulb_hint', 'svg-icon-sm')}
               <div>
                 <strong>${s.circuitToast || ev.headline}</strong>
                 <span>${ev.detail}</span>
@@ -1307,7 +1728,7 @@
             <div class="cr-board-actions">
               <button type="button" class="cr-mini-btn" data-action="cr-clear-board">
                 ${Art.icon('refresh', 'svg-icon-xs')}
-                <span>ล้างบอร์ด</span>
+                <span>${mission.id === 'debug_city' ? 'รีเซ็ตโจทย์' : 'ล้างบอร์ด'}</span>
               </button>
               ${actionBtnsHtml}
               ${nextBtnHtml}
@@ -1320,7 +1741,7 @@
     const trayHtml = `
       <div class="cr-parts-tray">
         <div class="cr-tray-head">
-          <span>กล่องอุปกรณ์ไฟฟ้า (แตะ 1 ที หรือลากวางลงช่อง)</span>
+          <span>กล่องอุปกรณ์ไฟฟ้า (แตะเลือกอุปกรณ์แล้วแตะช่องที่ต้องการ หรือลากลงช่องเอง!)</span>
         </div>
         <div class="cr-parts-grid">${partsTrayHtml}</div>
       </div>
@@ -1333,6 +1754,17 @@
       theme: 'sky',
       headerMetaHtml: `
         ${renderHelpButtonHtml()}
+        <button
+          type="button"
+          id="cr-hint-toggle"
+          class="cr-topbar-toggle ${s.showCircuitHint ? 'is-hint-on' : ''}"
+          data-action="cr-toggle-circuit-hint"
+          aria-pressed="${s.showCircuitHint ? 'true' : 'false'}"
+          title="เปิดหรือปิดคำใบ้ประจำภารกิจ"
+        >
+          ${Art.icon('bulb_hint', 'svg-icon-xs')}
+          <span>คำใบ้: ${s.showCircuitHint ? 'เปิด' : 'ปิด'}</span>
+        </button>
         <span class="cr-hud-chip">${Art.icon('lightbulb', 'svg-icon-xs')} <span>ช่วง 2/3 • ${mission.stepLabel}</span></span>
         <span class="cr-hud-chip">${Art.icon('star_gold', 'svg-icon-xs')} <span>${s.score} คะแนน</span></span>
       `,
@@ -1679,9 +2111,13 @@
         circuitIndex: 0,
         circuitSlots: {},
         switchClosed: false,
-        batteryPolarity: { bat1: 1, bat2: 1 },
+        batteryPolarity: { bat1: 1, bat2: 1, top_left: 1, top_right: 1, bottom_left: 1, bottom_right: 1, top_load: 1 },
         bat2Initialized: false,
+        wiringMode: 'series',
         simulatedBurnout: false,
+        showCircuitHint: false,
+        selectedPartId: null,
+        _lastDropTs: 0,
         circuitDone: {},
         circuitMistakes: 0,
         circuitToast: null,
@@ -1869,11 +2305,12 @@
         const dragCtrl = UI.createDragTapController(root, {
           itemSelector: '[data-drag-item]',
           zoneSelector: '[data-drop-zone]',
-          /* แตะ 1 ที (<= 8px) -> วางลงช่องที่ตรงชนิดทันที */
+          /* แตะเลือกอุปกรณ์ (ไม่เดาช่องให้เอง -> ให้เด็กแตะช่องที่จะวาง หรือลากลงช่องเอง!) */
           onSelect(itemId) {
-            placePartOnCircuit(itemId, null, ctx);
+            window.ScienceAudio.playClick();
+            s.selectedPartId = itemId;
           },
-          /* ลากวาง (> 8px) -> วางลงช่องเป้าหมายที่ปล่อย */
+          /* วางอุปกรณ์ลงช่องที่เด็กเลือกจริง (ทั้งจากลากปล่อย และแตะเลือก-แตะช่อง) */
           onDrop(itemId, zoneId) {
             placePartOnCircuit(itemId, zoneId, ctx);
           }
@@ -1884,7 +2321,13 @@
           const card = e.target.closest('[data-drag-item]');
           if (!card || !root.contains(card)) return;
           e.preventDefault();
-          placePartOnCircuit(card.getAttribute('data-drag-item'), null, ctx);
+          const partId = card.getAttribute('data-drag-item');
+          const D = getData();
+          const mission = D.circuitMissions[s.circuitIndex];
+          const firstOpen = mission && mission.slots.find((sl) => !sl.locked && !s.circuitSlots[sl.id]);
+          if (firstOpen) {
+            placePartOnCircuit(partId, firstOpen.id, ctx);
+          }
         }
 
         root.addEventListener('keydown', handlePartKeyDown);
@@ -2070,6 +2513,18 @@
       }
 
       /* ===== STAGE 2: CIRCUIT BOARD ACTIONS ===== */
+      if (action === 'cr-toggle-circuit-hint') {
+        window.ScienceAudio.playClick();
+        s.showCircuitHint = !s.showCircuitHint;
+        ctx.render();
+        return true;
+      }
+
+      if (action === 'cr-set-wiring') {
+        setParallelWiringMode(btn.getAttribute('data-mode'), ctx);
+        return true;
+      }
+
       if (action === 'cr-slot-tap') {
         removePartFromSlot(btn.getAttribute('data-slot-id'), ctx);
         return true;
@@ -2093,12 +2548,8 @@
       if (action === 'cr-clear-board') {
         if (s.phase !== 'circuit') return true;
         window.ScienceAudio.playClick();
-        s.circuitSlots = {};
-        s.switchClosed = false;
-        s.batteryPolarity = { bat1: 1, bat2: 1 };
-        s.bat2Initialized = false;
-        s.simulatedBurnout = false;
-        s.circuitToast = null;
+        const mission = D.circuitMissions[s.circuitIndex];
+        initCircuitMissionState(s, mission ? mission.id : '');
         ctx.render();
         return true;
       }
@@ -2182,7 +2633,8 @@
         ((session.papersLifted ? 1 : 0) + session.staticPairsCorrect) / (1 + session.staticPairs.length);
 
       const completedMissions = D.circuitMissions.filter((m) => session.circuitDone[m.id]).length;
-      const circuitAcc = completedMissions / D.circuitMissions.length;
+      const circuitPenalty = Math.min(0.2, Math.max(0, (session.circuitMistakes - 1) * 0.05));
+      const circuitAcc = Math.max(0, completedMissions / D.circuitMissions.length - circuitPenalty);
 
       const totalIssues = totalIssueCount();
       const fixedIssues = countFixedIssues(session);
