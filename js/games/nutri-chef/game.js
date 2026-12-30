@@ -6,6 +6,7 @@
   const Art = window.ScienceArt;
   const UI = window.ScienceUI;
   const INTRO_DURATION_MS = 3000;
+  let lastCustomerId = null;
   const TOUR_KEYS = {
     plate: 'nc_tour_plate_seen_v1',
     digest: 'nc_tour_digest_seen_v1'
@@ -255,6 +256,78 @@
     ctx.render();
   }
 
+  /* ดึงข้อมูลชื่อสารอาหารหลักและสารอาหารรองของก้อนอาหารสำหรับแสดงชัดๆ ในด่าน 2 */
+  function getNutrientDisplay(key) {
+    const D = getData();
+    const found = D && D.nutrients.find((n) => n.key === key);
+    return {
+      key,
+      label: found ? found.label : key,
+      shortLabel: found ? found.shortLabel : key
+    };
+  }
+
+  function getBolusNutrientBreakdown(bolus) {
+    const primaryKey = bolus.primaryNutrient || bolus.nutrient;
+    const rawSecondary = Array.isArray(bolus.secondaryNutrients) ? bolus.secondaryNutrients : [];
+    const secondaryKeys = rawSecondary.filter((k) => k && k !== primaryKey);
+
+    /* หากสารอาหารเป้าหมายที่กำลังย่อยเป็นสารอาหารรอง ให้ย้ายมาอยู่ตัวแรกของกลุ่มรองเพื่อให้เด็กเห็นชัดทันที */
+    if (bolus.nutrient && bolus.nutrient !== primaryKey) {
+      const idx = secondaryKeys.indexOf(bolus.nutrient);
+      if (idx > 0) {
+        secondaryKeys.splice(idx, 1);
+        secondaryKeys.unshift(bolus.nutrient);
+      } else if (idx === -1) {
+        secondaryKeys.unshift(bolus.nutrient);
+      }
+    }
+
+    return {
+      primary: getNutrientDisplay(primaryKey),
+      secondary: secondaryKeys.map(getNutrientDisplay),
+      targetKey: bolus.nutrient,
+      targetRole: primaryKey === bolus.nutrient ? 'primary' : 'secondary'
+    };
+  }
+
+  function renderNutrientBreakdownHtml(bolus, opts = {}) {
+    const compact = Boolean(opts.compact);
+    const info = getBolusNutrientBreakdown(bolus);
+    const maxSecondary = compact ? 3 : 4;
+    const visibleSecondary = info.secondary.slice(0, maxSecondary);
+    const extraCount = Math.max(0, info.secondary.length - visibleSecondary.length);
+
+    const primaryIsTarget = info.primary.key === info.targetKey;
+    const primaryChipHtml = `
+      <span class="nc-nutri-tag tone-${info.primary.key} ${primaryIsTarget ? 'is-digest-target' : ''}">
+        ${info.primary.label}
+      </span>
+    `;
+
+    const secondaryChipsHtml = visibleSecondary.length
+      ? visibleSecondary
+          .map((item) => {
+            const isTarget = item.key === info.targetKey;
+            return `<span class="nc-nutri-tag tone-${item.key} ${isTarget ? 'is-digest-target' : ''}">${item.label}</span>`;
+          })
+          .join('') + (extraCount > 0 ? `<span class="nc-nutri-tag is-more">+${extraCount}</span>` : '')
+      : `<span class="nc-nutri-tag is-none">ไม่มี</span>`;
+
+    return `
+      <div class="nc-nutri-breakdown ${compact ? 'is-compact' : ''}">
+        <div class="nc-nutri-breakdown-row">
+          <span class="nc-nutri-role-lbl is-primary">${compact ? 'หลัก:' : 'สารอาหารหลัก'}</span>
+          <div class="nc-nutri-tags">${primaryChipHtml}</div>
+        </div>
+        <div class="nc-nutri-breakdown-row">
+          <span class="nc-nutri-role-lbl is-secondary">${compact ? 'รอง:' : 'สารอาหารรอง'}</span>
+          <div class="nc-nutri-tags">${secondaryChipsHtml}</div>
+        </div>
+      </div>
+    `;
+  }
+
   /* สร้างก้อนสารอาหาร 6 ก้อน (คาร์บ 2 / โปรตีน 2 / ไขมัน 2) จากวัตถุดิบที่เด็กเลือกจริงในด่าน 1 */
   function buildBolusesFromPlate(plateIds) {
     const D = getData();
@@ -296,6 +369,10 @@
             ...tpl,
             id: `${tpl.id}_p${picked.plateIdx}_${slotOrder}`,
             sampleName: picked.item.name,
+            primaryNutrient: picked.item.primaryNutrient || nutrientKey,
+            secondaryNutrients: Array.isArray(picked.item.secondaryNutrients)
+              ? [...picked.item.secondaryNutrients]
+              : [],
             sourcePlateIdx: picked.plateIdx,
             sourceFoodId: picked.item.id,
             sourceFoodName: picked.item.name,
@@ -304,6 +381,8 @@
         } else {
           result.push({
             ...tpl,
+            primaryNutrient: tpl.primaryNutrient || nutrientKey,
+            secondaryNutrients: Array.isArray(tpl.secondaryNutrients) ? [...tpl.secondaryNutrients] : [],
             sourcePlateIdx: -1,
             sourceFoodId: null,
             sourceFoodName: null,
@@ -895,6 +974,9 @@
       })
       .join('');
 
+    const breakdown = getBolusNutrientBreakdown(bolus);
+    const targetRoleThai = breakdown.targetRole === 'primary' ? 'สารอาหารหลัก' : 'สารอาหารรอง';
+
     const comboPanelHtml = `
       <div class="nc-combo-col">
         <div class="nc-combo-box ${s.digestCombo >= 2 ? 'is-hot' : ''} ${isPerfect ? 'is-pop' : ''}">
@@ -908,12 +990,15 @@
         </div>
 
         <div class="nc-incoming-card tone-${bolus.nutrient}">
-          <div class="nc-incoming-icon">${incomingSvgHtml}</div>
-          <div class="nc-incoming-info">
-            <span class="nc-incoming-kicker">กำลังมา • ก้อน ${s.bolusIndex + 1}/${s.boluses.length}</span>
-            <strong class="nc-incoming-nutrient">${bolus.label}</strong>
-            <span class="nc-incoming-source">${bolus.sourceFoodName ? `จาก ${bolus.sourceFoodName}` : bolus.sampleName}</span>
+          <div class="nc-incoming-top">
+            <div class="nc-incoming-icon">${incomingSvgHtml}</div>
+            <div class="nc-incoming-info">
+              <span class="nc-incoming-kicker">กำลังมา • ก้อน ${s.bolusIndex + 1}/${s.boluses.length}</span>
+              <strong class="nc-incoming-food">${bolus.sourceFoodName || bolus.sampleName}</strong>
+              <span class="nc-incoming-target tone-${bolus.nutrient}">ก้อนนี้ย่อย: ${bolus.label}</span>
+            </div>
           </div>
+          ${renderNutrientBreakdownHtml(bolus, { compact: true })}
         </div>
 
         ${
@@ -969,8 +1054,10 @@
 
             <div class="nc-intro-copy">
               <h3 class="nc-intro-food-title">${bolus.sourceFoodName || bolus.sampleName}</h3>
-              <span class="nc-intro-nutrient-pill tone-${bolus.nutrient}">สารอาหารหลัก: ${bolus.label}</span>
+              <span class="nc-intro-nutrient-pill tone-${bolus.nutrient}">ก้อนนี้ย่อย: ${bolus.label} (${targetRoleThai})</span>
             </div>
+
+            ${renderNutrientBreakdownHtml(bolus, { compact: false })}
 
             <div class="nc-intro-bar-track" aria-hidden="true">
               <div id="nc-intro-bar-fill" class="nc-intro-bar-fill tone-${bolus.nutrient}" style="width:100%;"></div>
@@ -1392,7 +1479,12 @@
 
     createSession() {
       const D = getData();
-      const customer = UI.shuffle(D.customers)[0];
+      const pool =
+        D.customers.length > 1 && lastCustomerId
+          ? D.customers.filter((c) => c.id !== lastCustomerId)
+          : D.customers;
+      const customer = UI.shuffle(pool)[0];
+      lastCustomerId = customer.id;
       const boluses = UI.shuffle(D.digestive.boluses);
 
       return {

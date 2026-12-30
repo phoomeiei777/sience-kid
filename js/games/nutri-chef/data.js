@@ -32,7 +32,7 @@ window.SCIENCE_DATA.nutriChef = (function () {
       label: 'คาร์โบไฮเดรต',
       shortLabel: 'คาร์บ',
       unit: 'ส่วน',
-      scaleMax: 12,
+      scaleMax: 13,
       color: '#F59E0B',
       shortOk: 'พอดีแล้ว!',
       shortLow: 'เพิ่มข้าว/ขนมปัง',
@@ -52,7 +52,7 @@ window.SCIENCE_DATA.nutriChef = (function () {
       label: 'โปรตีน',
       shortLabel: 'โปรตีน',
       unit: 'ส่วน',
-      scaleMax: 11,
+      scaleMax: 13,
       color: '#F43F5E',
       shortOk: 'พอดีแล้ว!',
       shortLow: 'เพิ่มไข่/ปลา/ไก่',
@@ -72,7 +72,7 @@ window.SCIENCE_DATA.nutriChef = (function () {
       label: 'ไขมัน',
       shortLabel: 'ไขมัน',
       unit: 'ส่วน',
-      scaleMax: 8,
+      scaleMax: 9,
       color: '#EAB308',
       shortOk: 'พอดีแล้ว!',
       shortLow: 'เพิ่มปลา/อะโวคาโด',
@@ -92,7 +92,7 @@ window.SCIENCE_DATA.nutriChef = (function () {
       label: 'วิตามิน',
       shortLabel: 'วิตามิน',
       unit: 'ส่วน',
-      scaleMax: 10,
+      scaleMax: 12,
       color: '#10B981',
       shortOk: 'พอดีแล้ว!',
       shortLow: 'เพิ่มผัก/ส้ม',
@@ -112,7 +112,7 @@ window.SCIENCE_DATA.nutriChef = (function () {
       label: 'เกลือแร่',
       shortLabel: 'เกลือแร่',
       unit: 'ส่วน',
-      scaleMax: 10,
+      scaleMax: 12,
       color: '#8B5CF6',
       shortOk: 'พอดีแล้ว!',
       shortLow: 'เพิ่มนม/ผัก',
@@ -132,7 +132,7 @@ window.SCIENCE_DATA.nutriChef = (function () {
       label: 'น้ำ',
       shortLabel: 'น้ำ',
       unit: 'ส่วน',
-      scaleMax: 10,
+      scaleMax: 12,
       color: '#0EA5E9',
       shortOk: 'พอดีแล้ว!',
       shortLow: 'เพิ่มน้ำเปล่า',
@@ -282,6 +282,117 @@ window.SCIENCE_DATA.nutriChef = (function () {
       `;
     }
 
+    if (customerId === 'teen_girl') {
+      const face = renderFaceExpression(mood, { browColor: '#3B2314' });
+      return `
+        <svg viewBox="0 0 180 150" class="nc-char-portrait-svg mood-${mood}" role="img" aria-label="พี่แพรว วัยรุ่นหญิง">
+          <!-- ผมหางม้ายาวด้านหลัง -->
+          <path d="M44 68c-8 18-10 38-4 54h16c-4-16-2-32 4-48zM136 68c8 18 10 38 4 54h-16c4-16 2-32-4-48z" fill="#3B2314" stroke="#231208" stroke-width="2"/>
+          <!-- โบว์สีม่วงพาสเทลสองข้าง -->
+          <circle cx="48" cy="64" r="6" fill="#A78BFA" stroke="#6D28D9" stroke-width="1.8"/>
+          <circle cx="132" cy="64" r="6" fill="#A78BFA" stroke="#6D28D9" stroke-width="1.8"/>
+          <!-- เสื้อนักเรียนมัธยมปกสีม่วงอ่อน -->
+          <path d="M38 150c6-27 22-41 52-41s46 14 52 41z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.6"/>
+          <path d="M68 109l22 20 22-20" fill="#EDE9FE" stroke="#8B5CF6" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M84 126l6 5 6-5-3 10h-6z" fill="#8B5CF6"/>
+          <!-- คอและหู -->
+          <rect x="81" y="96" width="18" height="15" rx="7" fill="#F3CCA8"/>
+          <circle cx="52" cy="72" r="7.5" fill="#FDE1C3" stroke="#CE9B72" stroke-width="2"/>
+          <circle cx="128" cy="72" r="7.5" fill="#FDE1C3" stroke="#CE9B72" stroke-width="2"/>
+          <!-- ใบหน้า -->
+          <ellipse cx="90" cy="68" rx="36" ry="38" fill="#FDE1C3" stroke="#CE9B72" stroke-width="2.4"/>
+          <!-- ผมหน้าม้าซีทรู -->
+          <path d="M52 62c0-26 17-42 38-42s38 16 38 42c-7-11-16-17-26-18l-4 9-8-10-8 10-4-9c-10 1-19 7-26 18z" fill="#3B2314" stroke="#231208" stroke-width="2.2" stroke-linejoin="round"/>
+          ${face}
+          <!-- มือวางขอบโต๊ะ -->
+          <ellipse cx="52" cy="144" rx="13" ry="8" fill="#FDE1C3" stroke="#CE9B72" stroke-width="2"/>
+          <ellipse cx="128" cy="144" rx="13" ry="8" fill="#FDE1C3" stroke="#CE9B72" stroke-width="2"/>
+        </svg>
+      `;
+    }
+
+    if (customerId === 'office') {
+      const face = renderFaceExpression(mood, { browColor: '#4A2816' });
+      return `
+        <svg viewBox="0 0 180 150" class="nc-char-portrait-svg mood-${mood}" role="img" aria-label="คุณน้าฟ้า พนักงานออฟฟิศ">
+          <!-- ผมบ๊อบประบ่าด้านหลัง -->
+          <path d="M46 60c-3 24-2 42 4 54h80c6-12 7-30 4-54z" fill="#5C3218" stroke="#3B1E0D" stroke-width="2"/>
+          <!-- สูทสีฟ้าสดใส + เสื้อเชิ้ตขาว + สายคล้องบัตร -->
+          <path d="M36 150c6-28 24-42 54-42s48 14 54 42z" fill="#0284C7" stroke="#0369A1" stroke-width="2.6"/>
+          <path d="M72 108l18 32 18-32z" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1.8"/>
+          <path d="M78 110l12 24 12-24" fill="none" stroke="#F59E0B" stroke-width="2.4" stroke-linecap="round"/>
+          <rect x="85" y="133" width="10" height="12" rx="2" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+          <!-- คอและหู -->
+          <rect x="80" y="96" width="20" height="16" rx="7" fill="#F3CCA8"/>
+          <circle cx="52" cy="72" r="7.5" fill="#FDE1C3" stroke="#CE9B72" stroke-width="2"/>
+          <circle cx="128" cy="72" r="7.5" fill="#FDE1C3" stroke="#CE9B72" stroke-width="2"/>
+          <!-- ใบหน้า -->
+          <ellipse cx="90" cy="68" rx="36" ry="38" fill="#FDE1C3" stroke="#CE9B72" stroke-width="2.4"/>
+          <!-- ผมแสกข้างเรียบร้อย -->
+          <path d="M52 60c1-25 17-40 38-40 22 0 38 15 38 40-10-12-26-18-44-16-14 2-24 8-32 16z" fill="#5C3218" stroke="#3B1E0D" stroke-width="2.2"/>
+          ${face}
+          <!-- มือวางขอบโต๊ะ -->
+          <ellipse cx="52" cy="144" rx="13" ry="8" fill="#FDE1C3" stroke="#CE9B72" stroke-width="2"/>
+          <ellipse cx="128" cy="144" rx="13" ry="8" fill="#FDE1C3" stroke="#CE9B72" stroke-width="2"/>
+        </svg>
+      `;
+    }
+
+    if (customerId === 'pregnant') {
+      const face = renderFaceExpression(mood, { browColor: '#5C3218' });
+      return `
+        <svg viewBox="0 0 180 150" class="nc-char-portrait-svg mood-${mood}" role="img" aria-label="คุณแม่มายด์ หญิงตั้งครรภ์">
+          <!-- มวยผมด้านบน + กิ๊บดอกไม้ -->
+          <circle cx="90" cy="19" r="14" fill="#6B3E26" stroke="#4A2816" stroke-width="2.2"/>
+          <circle cx="103" cy="24" r="5" fill="#F472B6" stroke="#BE185D" stroke-width="1.6"/>
+          <!-- ชุดคลุมท้องสีชมพูอบอุ่น + ปกบัวสีครีม -->
+          <path d="M35 150c6-28 24-42 55-42s49 14 55 42z" fill="#F472B6" stroke="#BE185D" stroke-width="2.6"/>
+          <path d="M68 110c8 10 18 12 22 6 4 6 14 4 22-6-6-4-14-5-22-4-8-1-16 0-22 4z" fill="#FFF1F2" stroke="#F9A8D4" stroke-width="2"/>
+          <!-- เข็มกลัดหัวใจดูแลเบบี๋ -->
+          <path d="M90 138c-6-5-11-9-11-14a5.5 5.5 0 0 1 11-2 5.5 5.5 0 0 1 11 2c0 5-5 9-11 14z" fill="#FFF1F2" stroke="#BE185D" stroke-width="1.6"/>
+          <!-- คอและหู -->
+          <rect x="81" y="96" width="18" height="15" rx="7" fill="#F3CCA8"/>
+          <circle cx="52" cy="72" r="7.5" fill="#FDE1C3" stroke="#CE9B72" stroke-width="2"/>
+          <circle cx="128" cy="72" r="7.5" fill="#FDE1C3" stroke="#CE9B72" stroke-width="2"/>
+          <!-- ใบหน้า -->
+          <ellipse cx="90" cy="68" rx="36" ry="38" fill="#FDE1C3" stroke="#CE9B72" stroke-width="2.4"/>
+          <!-- ผมแสกกลางนุ่มนวล -->
+          <path d="M52 62c1-25 17-39 38-39s37 14 38 39c-10-12-22-16-38-16s-28 4-38 16z" fill="#6B3E26" stroke="#4A2816" stroke-width="2.2"/>
+          ${face}
+          <!-- มือวางขอบโต๊ะ -->
+          <ellipse cx="52" cy="144" rx="13" ry="8" fill="#FDE1C3" stroke="#CE9B72" stroke-width="2"/>
+          <ellipse cx="128" cy="144" rx="13" ry="8" fill="#FDE1C3" stroke="#CE9B72" stroke-width="2"/>
+        </svg>
+      `;
+    }
+
+    if (customerId === 'worker') {
+      const face = renderFaceExpression(mood, { browColor: '#1E293B' });
+      return `
+        <svg viewBox="0 0 180 150" class="nc-char-portrait-svg mood-${mood}" role="img" aria-label="ลุงเก่ง ช่างก่อสร้าง">
+          <!-- เสื้อช่างสีน้ำเงินเข้ม + เสื้อกั๊กสะท้อนแสงสีส้มเหลือง -->
+          <path d="M34 150c6-28 24-42 56-42s50 14 56 42z" fill="#1E3A8A" stroke="#1E293B" stroke-width="2.6"/>
+          <path d="M54 112h16v38H46zM110 112h16l8 38h-24z" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>
+          <rect x="49" y="132" width="21" height="5" fill="#FEF08A"/>
+          <rect x="110" y="132" width="21" height="5" fill="#FEF08A"/>
+          <!-- คอและหู -->
+          <rect x="79" y="96" width="22" height="16" rx="7" fill="#E3A574"/>
+          <circle cx="52" cy="74" r="8" fill="#F0BA8C" stroke="#B97B4C" stroke-width="2"/>
+          <circle cx="128" cy="74" r="8" fill="#F0BA8C" stroke="#B97B4C" stroke-width="2"/>
+          <!-- ใบหน้า -->
+          <ellipse cx="90" cy="70" rx="37" ry="38" fill="#F0BA8C" stroke="#B97B4C" stroke-width="2.4"/>
+          <!-- หมวกนิรภัยสีเหลืองสด -->
+          <path d="M48 52c2-24 19-38 42-38s40 14 42 38z" fill="#FACC15" stroke="#A16207" stroke-width="2.6"/>
+          <rect x="83" y="15" width="14" height="33" rx="5" fill="#FEF08A" stroke="#CA8A04" stroke-width="1.8"/>
+          <path d="M42 52h96a4 4 0 0 1 0 8H42a4 4 0 0 1 0-8z" fill="#EAB308" stroke="#A16207" stroke-width="2.2"/>
+          ${face}
+          <!-- มือวางขอบโต๊ะ -->
+          <ellipse cx="52" cy="144" rx="14" ry="8" fill="#F0BA8C" stroke="#B97B4C" stroke-width="2"/>
+          <ellipse cx="128" cy="144" rx="14" ry="8" fill="#F0BA8C" stroke="#B97B4C" stroke-width="2"/>
+        </svg>
+      `;
+    }
+
     /* default: child (น้องมีน ชุดนักเรียนไทยคอปกขาว) */
     const face = renderFaceExpression(mood, { browColor: '#5C320D' });
     return `
@@ -306,7 +417,7 @@ window.SCIENCE_DATA.nutriChef = (function () {
     `;
   }
 
-  /* ลูกค้า 3 วัย (สุ่ม 1 คนต่อรอบการเล่น) */
+  /* ลูกค้า 7 วัย/กิจกรรม (สุ่ม 1 คนต่อรอบการเล่น — ปรับช่วงเป้าหมายให้สมจริงตามมื้ออาหารคนไทยและจัดได้ง่ายขึ้น) */
   const customers = [
     {
       id: 'child',
@@ -317,13 +428,13 @@ window.SCIENCE_DATA.nutriChef = (function () {
       speechHint: 'สวัสดีครับเชฟ! ผมกำลังโต อยากได้มื้อที่มีโปรตีน เกลือแร่ และพลังงานพอดีๆ ครับ',
       theme: 'coral',
       targets: {
-        kcal: [450, 680],
-        carb: [4, 7],
-        protein: [5, 9],
+        kcal: [420, 680],
+        carb: [4, 8],
+        protein: [5, 11],
         fat: [2, 5],
-        vitamin: [4, 10],
-        mineral: [4, 10],
-        water: [4, 10]
+        vitamin: [4, 12],
+        mineral: [4, 12],
+        water: [4, 12]
       },
       svg: renderCustomerSvg('child', 'happy')
     },
@@ -336,13 +447,13 @@ window.SCIENCE_DATA.nutriChef = (function () {
       speechHint: 'ซ้อมวิ่งมาเหนื่อยมากเลยเชฟ! ขอพลังงาน คาร์โบไฮเดรต โปรตีน และน้ำให้ถึงเป้าหน่อยนะ',
       theme: 'amber',
       targets: {
-        kcal: [600, 860],
-        carb: [7, 11],
-        protein: [6, 10],
-        fat: [3, 6],
-        vitamin: [4, 10],
-        mineral: [4, 10],
-        water: [6, 10]
+        kcal: [540, 860],
+        carb: [6, 12],
+        protein: [6, 12],
+        fat: [2, 6],
+        vitamin: [4, 12],
+        mineral: [4, 12],
+        water: [5, 12]
       },
       svg: renderCustomerSvg('athlete', 'happy')
     },
@@ -355,15 +466,91 @@ window.SCIENCE_DATA.nutriChef = (function () {
       speechHint: 'ตาขออาหารเบาๆ ไขมันน้อยๆ เน้นโปรตีนย่อยง่าย วิตามิน เกลือแร่ และน้ำนะหลาน',
       theme: 'emerald',
       targets: {
-        kcal: [350, 540],
-        carb: [3, 6],
-        protein: [4, 8],
-        fat: [1, 3],
-        vitamin: [5, 10],
-        mineral: [4, 10],
-        water: [5, 10]
+        kcal: [350, 560],
+        carb: [3, 7],
+        protein: [4, 10],
+        fat: [1, 4],
+        vitamin: [5, 12],
+        mineral: [4, 12],
+        water: [5, 12]
       },
       svg: renderCustomerSvg('elderly', 'happy')
+    },
+    {
+      id: 'teen_girl',
+      name: 'พี่แพรว',
+      role: 'วัยรุ่นหญิง (15 ปี)',
+      tagline: 'เน้นโปรตีน เกลือแร่ และวิตามิน พร้อมคุมไขมันให้พอดี',
+      focusKeys: ['protein', 'mineral', 'vitamin'],
+      speechHint: 'พี่กำลังโตเป็นสาว อยากได้โปรตีน เกลือแร่ และวิตามินครบๆ ไขมันไม่เกินนะเชฟ!',
+      theme: 'violet',
+      targets: {
+        kcal: [400, 640],
+        carb: [4, 8],
+        protein: [5, 11],
+        fat: [2, 4],
+        vitamin: [5, 12],
+        mineral: [5, 12],
+        water: [4, 12]
+      },
+      svg: renderCustomerSvg('teen_girl', 'happy')
+    },
+    {
+      id: 'office',
+      name: 'คุณน้าฟ้า',
+      role: 'พนักงานออฟฟิศ (32 ปี)',
+      tagline: 'นั่งทำงานหน้าคอม เน้นพลังงานพอเหมาะ ผัก ผลไม้ และน้ำ',
+      focusKeys: ['vitamin', 'water', 'protein'],
+      speechHint: 'น้านั่งทำงานหน้าคอมทั้งวัน ขอพลังงานพอเหมาะ ไขมันไม่เกิน เน้นผัก ผลไม้ และน้ำนะจ๊ะ',
+      theme: 'sky',
+      targets: {
+        kcal: [380, 580],
+        carb: [3, 7],
+        protein: [4, 10],
+        fat: [1, 4],
+        vitamin: [5, 12],
+        mineral: [4, 12],
+        water: [5, 12]
+      },
+      svg: renderCustomerSvg('office', 'happy')
+    },
+    {
+      id: 'pregnant',
+      name: 'คุณแม่มายด์',
+      role: 'หญิงตั้งครรภ์ (29 ปี)',
+      tagline: 'บำรุงคุณแม่และลูกน้อย เน้นโปรตีน เกลือแร่ วิตามิน และน้ำ',
+      focusKeys: ['protein', 'mineral', 'vitamin'],
+      speechHint: 'แม่ต้องบำรุงทั้งแม่และเบบี๋ ขอโปรตีน แคลเซียม เกลือแร่ วิตามิน และน้ำให้ครบนะเชฟ',
+      theme: 'pink',
+      targets: {
+        kcal: [480, 760],
+        carb: [5, 9],
+        protein: [6, 12],
+        fat: [2, 5],
+        vitamin: [5, 12],
+        mineral: [5, 12],
+        water: [5, 12]
+      },
+      svg: renderCustomerSvg('pregnant', 'happy')
+    },
+    {
+      id: 'worker',
+      name: 'ลุงเก่ง',
+      role: 'ช่างก่อสร้าง (40 ปี)',
+      tagline: 'ใช้แรงงานหนัก ต้องการพลังงาน คาร์บ และโปรตีนสูง',
+      focusKeys: ['kcal', 'carb', 'protein'],
+      speechHint: 'ลุงทำงานก่อสร้างใช้แรงทั้งวัน ขอพลังงานกับคาร์โบไฮเดรตจัดเต็ม และโปรตีนให้ถึงเป้านะหลาน!',
+      theme: 'amber',
+      targets: {
+        kcal: [560, 900],
+        carb: [6, 12],
+        protein: [6, 12],
+        fat: [2, 6],
+        vitamin: [4, 12],
+        mineral: [4, 12],
+        water: [5, 12]
+      },
+      svg: renderCustomerSvg('worker', 'happy')
     }
   ];
 
@@ -384,6 +571,8 @@ window.SCIENCE_DATA.nutriChef = (function () {
       category: 'carb',
       groupLabel: 'คาร์บ',
       groupTheme: 'amber',
+      primaryNutrient: 'carb',
+      secondaryNutrients: ['protein'],
       boostTags: ['คาร์บ +4'],
       isDecoy: false,
       values: { kcal: 160, carb: 4, protein: 1, fat: 0, vitamin: 0, mineral: 0, water: 0 },
@@ -403,6 +592,8 @@ window.SCIENCE_DATA.nutriChef = (function () {
       category: 'carb',
       groupLabel: 'คาร์บ',
       groupTheme: 'amber',
+      primaryNutrient: 'carb',
+      secondaryNutrients: ['protein', 'fat', 'vitamin', 'mineral'],
       boostTags: ['คาร์บ +4'],
       isDecoy: false,
       values: { kcal: 150, carb: 4, protein: 1, fat: 1, vitamin: 1, mineral: 1, water: 0 },
@@ -421,6 +612,8 @@ window.SCIENCE_DATA.nutriChef = (function () {
       category: 'protein',
       groupLabel: 'โปรตีน',
       groupTheme: 'coral',
+      primaryNutrient: 'protein',
+      secondaryNutrients: ['fat', 'vitamin', 'mineral'],
       boostTags: ['โปรตีน +3'],
       isDecoy: false,
       values: { kcal: 80, carb: 0, protein: 3, fat: 1, vitamin: 1, mineral: 1, water: 0 },
@@ -438,6 +631,8 @@ window.SCIENCE_DATA.nutriChef = (function () {
       category: 'protein',
       groupLabel: 'โปรตีน',
       groupTheme: 'coral',
+      primaryNutrient: 'protein',
+      secondaryNutrients: ['fat', 'mineral'],
       boostTags: ['โปรตีน +4'],
       isDecoy: false,
       values: { kcal: 140, carb: 0, protein: 4, fat: 1, vitamin: 0, mineral: 1, water: 0 },
@@ -454,6 +649,8 @@ window.SCIENCE_DATA.nutriChef = (function () {
       category: 'protein',
       groupLabel: 'โปรตีน+ไขมันดี',
       groupTheme: 'coral',
+      primaryNutrient: 'protein',
+      secondaryNutrients: ['fat', 'mineral', 'vitamin'],
       boostTags: ['โปรตีน +4', 'ไขมัน +2'],
       isDecoy: false,
       values: { kcal: 130, carb: 0, protein: 4, fat: 2, vitamin: 1, mineral: 2, water: 0 },
@@ -472,6 +669,8 @@ window.SCIENCE_DATA.nutriChef = (function () {
       category: 'vegfruit',
       groupLabel: 'วิตามิน+เกลือแร่',
       groupTheme: 'emerald',
+      primaryNutrient: 'vitamin',
+      secondaryNutrients: ['mineral', 'carb', 'protein', 'water'],
       boostTags: ['วิตามิน +4', 'เกลือแร่ +3'],
       isDecoy: false,
       values: { kcal: 40, carb: 1, protein: 1, fat: 0, vitamin: 4, mineral: 3, water: 1 },
@@ -491,6 +690,8 @@ window.SCIENCE_DATA.nutriChef = (function () {
       category: 'vegfruit',
       groupLabel: 'วิตามิน',
       groupTheme: 'emerald',
+      primaryNutrient: 'vitamin',
+      secondaryNutrients: ['water', 'carb', 'mineral'],
       boostTags: ['วิตามิน +4', 'น้ำ +2'],
       isDecoy: false,
       values: { kcal: 60, carb: 1, protein: 0, fat: 0, vitamin: 4, mineral: 1, water: 2 },
@@ -509,6 +710,8 @@ window.SCIENCE_DATA.nutriChef = (function () {
       category: 'drinkfat',
       groupLabel: 'โปรตีน+แคลเซียม',
       groupTheme: 'violet',
+      primaryNutrient: 'protein',
+      secondaryNutrients: ['mineral', 'fat', 'water', 'carb', 'vitamin'],
       boostTags: ['เกลือแร่ +4', 'โปรตีน +3'],
       isDecoy: false,
       values: { kcal: 120, carb: 1, protein: 3, fat: 2, vitamin: 1, mineral: 4, water: 2 },
@@ -527,6 +730,8 @@ window.SCIENCE_DATA.nutriChef = (function () {
       category: 'drinkfat',
       groupLabel: 'ไขมันดี',
       groupTheme: 'amber',
+      primaryNutrient: 'fat',
+      secondaryNutrients: ['vitamin', 'carb', 'mineral'],
       boostTags: ['ไขมัน +3', 'วิตามิน +2'],
       isDecoy: false,
       values: { kcal: 100, carb: 1, protein: 0, fat: 3, vitamin: 2, mineral: 1, water: 0 },
@@ -545,6 +750,8 @@ window.SCIENCE_DATA.nutriChef = (function () {
       category: 'drinkfat',
       groupLabel: 'น้ำ',
       groupTheme: 'sky',
+      primaryNutrient: 'water',
+      secondaryNutrients: [],
       boostTags: ['น้ำ +4'],
       isDecoy: false,
       values: { kcal: 0, carb: 0, protein: 0, fat: 0, vitamin: 0, mineral: 0, water: 4 },
@@ -563,6 +770,8 @@ window.SCIENCE_DATA.nutriChef = (function () {
       category: 'carb',
       groupLabel: 'ไขมันสูง',
       groupTheme: 'danger',
+      primaryNutrient: 'fat',
+      secondaryNutrients: ['carb', 'protein'],
       boostTags: ['ไขมัน +6', 'คาร์บ +4'],
       isDecoy: true,
       values: { kcal: 280, carb: 4, protein: 1, fat: 6, vitamin: 0, mineral: 0, water: 0 },
@@ -582,6 +791,8 @@ window.SCIENCE_DATA.nutriChef = (function () {
       category: 'drinkfat',
       groupLabel: 'น้ำตาลสูง',
       groupTheme: 'danger',
+      primaryNutrient: 'carb',
+      secondaryNutrients: ['water'],
       boostTags: ['คาร์บ +5'],
       isDecoy: true,
       values: { kcal: 190, carb: 5, protein: 0, fat: 0, vitamin: 0, mineral: 0, water: 1 },
@@ -730,6 +941,8 @@ window.SCIENCE_DATA.nutriChef = (function () {
         nutrient: 'carb',
         label: 'คาร์โบไฮเดรต',
         sampleName: 'แป้งจากข้าว',
+        primaryNutrient: 'carb',
+        secondaryNutrients: ['protein'],
         badgeText: 'C',
         color: '#38BDF8',
         validOrgans: ['mouth', 'small_intestine'],
@@ -744,6 +957,8 @@ window.SCIENCE_DATA.nutriChef = (function () {
         nutrient: 'protein',
         label: 'โปรตีน',
         sampleName: 'โปรตีนจากไข่',
+        primaryNutrient: 'protein',
+        secondaryNutrients: ['fat', 'vitamin', 'mineral'],
         badgeText: 'P',
         color: '#FB7185',
         validOrgans: ['stomach', 'small_intestine'],
@@ -758,6 +973,8 @@ window.SCIENCE_DATA.nutriChef = (function () {
         nutrient: 'fat',
         label: 'ไขมัน',
         sampleName: 'หยดไขมันดี',
+        primaryNutrient: 'fat',
+        secondaryNutrients: ['vitamin', 'carb', 'mineral'],
         badgeText: 'F',
         color: '#FACC15',
         validOrgans: ['small_intestine'],
@@ -771,6 +988,8 @@ window.SCIENCE_DATA.nutriChef = (function () {
         nutrient: 'carb',
         label: 'คาร์โบไฮเดรต',
         sampleName: 'แป้งขนมปัง',
+        primaryNutrient: 'carb',
+        secondaryNutrients: ['protein', 'fat', 'mineral'],
         badgeText: 'C',
         color: '#38BDF8',
         validOrgans: ['mouth', 'small_intestine'],
@@ -785,6 +1004,8 @@ window.SCIENCE_DATA.nutriChef = (function () {
         nutrient: 'protein',
         label: 'โปรตีน',
         sampleName: 'โปรตีนเนื้อปลา',
+        primaryNutrient: 'protein',
+        secondaryNutrients: ['fat', 'mineral', 'vitamin'],
         badgeText: 'P',
         color: '#FB7185',
         validOrgans: ['stomach', 'small_intestine'],
@@ -799,6 +1020,8 @@ window.SCIENCE_DATA.nutriChef = (function () {
         nutrient: 'fat',
         label: 'ไขมัน',
         sampleName: 'ไขมันจากอาหาร',
+        primaryNutrient: 'fat',
+        secondaryNutrients: ['protein', 'mineral'],
         badgeText: 'F',
         color: '#FACC15',
         validOrgans: ['small_intestine'],

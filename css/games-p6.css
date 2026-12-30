@@ -82,6 +82,9 @@
 .nc-role-chip.tone-coral   { background: #FB7185; color: #FFFFFF; }
 .nc-role-chip.tone-amber   { background: #F59E0B; color: #FFFFFF; }
 .nc-role-chip.tone-emerald { background: #10B981; color: #FFFFFF; }
+.nc-role-chip.tone-violet  { background: #8B5CF6; color: #FFFFFF; }
+.nc-role-chip.tone-sky     { background: #0284C7; color: #FFFFFF; }
+.nc-role-chip.tone-pink    { background: #EC4899; color: #FFFFFF; }
 
 .nc-customer-name {
   font-family: var(--font-heading);
@@ -123,6 +126,9 @@
 .nc-dining-card.tone-coral   { border-color: #FECDD3; }
 .nc-dining-card.tone-amber   { border-color: #FDE68A; }
 .nc-dining-card.tone-emerald { border-color: #A7F3D0; }
+.nc-dining-card.tone-violet  { border-color: #DDD6FE; }
+.nc-dining-card.tone-sky     { border-color: #BAE6FD; }
+.nc-dining-card.tone-pink    { border-color: #FBCFE8; }
 
 .nc-dining-backdrop {
   position: relative;
@@ -1308,8 +1314,8 @@
 /* Incoming Food Card (Right under COMBO) */
 .nc-incoming-card {
   display: flex;
-  align-items: center;
-  gap: 9px;
+  flex-direction: column;
+  gap: 7px;
   padding: 9px 10px;
   border-radius: 16px;
   background: rgba(255, 253, 249, 0.97);
@@ -1317,13 +1323,19 @@
   box-shadow: 0 4px 0 rgba(24, 8, 18, 0.35);
 }
 
+.nc-incoming-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .nc-incoming-card.tone-carb    { border-color: #7DD3FC; }
 .nc-incoming-card.tone-protein { border-color: #FDA4AF; }
 .nc-incoming-card.tone-fat     { border-color: #FDE047; }
 
 .nc-incoming-icon {
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   border-radius: 13px;
   background: #FFF7ED;
   border: 2px solid #FED7AA;
@@ -1334,37 +1346,156 @@
 
 .nc-incoming-icon .nc-food-svg,
 .nc-incoming-icon .nc-bolus-mini-svg {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
 }
 
 .nc-incoming-info {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
   min-width: 0;
+  flex: 1;
 }
 
 .nc-incoming-kicker {
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 700;
   color: #BE123C;
   line-height: 1.2;
 }
 
-.nc-incoming-nutrient {
+.nc-incoming-food {
   font-family: var(--font-heading);
-  font-size: 0.96rem;
+  font-size: 0.92rem;
   color: var(--ink-espresso);
-  line-height: 1.2;
-}
-
-.nc-incoming-source {
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--ink-body);
+  line-height: 1.18;
+  max-width: 100%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.nc-incoming-target {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-family: var(--font-heading);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.nc-incoming-target.tone-carb    { background: #0284C7; color: #FFFFFF; }
+.nc-incoming-target.tone-protein { background: #E11D48; color: #FFFFFF; }
+.nc-incoming-target.tone-fat     { background: #FACC15; color: #422006; }
+
+/* Primary & Secondary Nutrient Breakdown Box (Intro Overlay + Incoming Card) */
+.nc-nutri-breakdown {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 16px;
+  background: #FFFBF4;
+  border: 2px solid #F3E4CE;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-align: left;
+}
+
+.nc-nutri-breakdown.is-compact {
+  padding: 6px 8px;
+  border-radius: 12px;
+  gap: 5px;
+  background: #FFF8EE;
+  border-width: 1.5px;
+}
+
+.nc-nutri-breakdown-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nc-nutri-role-lbl {
+  flex-shrink: 0;
+  font-family: var(--font-heading);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 8px;
+  line-height: 1.2;
+}
+
+.nc-nutri-breakdown.is-compact .nc-nutri-role-lbl {
+  font-size: 0.66rem;
+  padding: 1px 6px;
+}
+
+.nc-nutri-role-lbl.is-primary {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.nc-nutri-role-lbl.is-secondary {
+  background: #F1F5F9;
+  color: #475569;
+}
+
+.nc-nutri-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+.nc-nutri-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--font-heading);
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.25;
+  border: 1.5px solid transparent;
+}
+
+.nc-nutri-breakdown.is-compact .nc-nutri-tag {
+  padding: 1px 6px;
+  font-size: 0.66rem;
+}
+
+.nc-nutri-tag.tone-carb    { background: #E0F2FE; color: #0369A1; border-color: #7DD3FC; }
+.nc-nutri-tag.tone-protein { background: #FFE4E6; color: #BE123C; border-color: #FDA4AF; }
+.nc-nutri-tag.tone-fat     { background: #FEF9C3; color: #854D0E; border-color: #FDE047; }
+.nc-nutri-tag.tone-vitamin { background: #DCFCE7; color: #15803D; border-color: #86EFAC; }
+.nc-nutri-tag.tone-mineral { background: #EDE9FE; color: #6D28D9; border-color: #C4B5FD; }
+.nc-nutri-tag.tone-water   { background: #ECFEFF; color: #0E7490; border-color: #67E8F9; }
+.nc-nutri-tag.is-more,
+.nc-nutri-tag.is-none      { background: #F1F5F9; color: #64748B; border-color: #CBD5E1; }
+
+.nc-nutri-tag.is-digest-target.tone-carb {
+  background: #0284C7;
+  color: #FFFFFF;
+  border-color: #FFFFFF;
+  box-shadow: 0 0 0 2px #38BDF8;
+}
+
+.nc-nutri-tag.is-digest-target.tone-protein {
+  background: #E11D48;
+  color: #FFFFFF;
+  border-color: #FFFFFF;
+  box-shadow: 0 0 0 2px #FB7185;
+}
+
+.nc-nutri-tag.is-digest-target.tone-fat {
+  background: #FACC15;
+  color: #422006;
+  border-color: #FFFFFF;
+  box-shadow: 0 0 0 2px #CA8A04;
 }
 
 /* Stage 1 Chosen Meal Queue Card */
@@ -1526,8 +1657,8 @@
 
 .nc-intro-card {
   width: 100%;
-  max-width: 340px;
-  padding: 18px 20px;
+  max-width: 368px;
+  padding: 16px 18px;
   border-radius: 26px;
   background: var(--bg-cream-card);
   border: 4px solid #FFFFFF;
@@ -1535,7 +1666,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
   text-align: center;
   animation: ncIntroPop 0.28s var(--clay-spring) both;
 }
