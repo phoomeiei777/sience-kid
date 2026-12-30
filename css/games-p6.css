@@ -1,0 +1,2071 @@
+/* สไตล์เฉพาะเกม ป.6 ทั้ง 6 หน่วย + ด่านบอส
+ * หน่วยที่ 1 (nutri-chef) ใช้คลาส prefix `.nc-*` ทั้งหมดเพื่อไม่ให้ชนกับสไตล์กลางหรือหน่วยอื่น
+ */
+
+/* ==================== UNIT 1: NUTRI-CHEF & DIGESTION (.nc-*) ==================== */
+.nc-hud-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  color: #FFFFFF;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.86rem;
+}
+
+.nc-stage-banner {
+  margin-bottom: 10px;
+}
+
+.nc-customer-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px;
+  border-radius: 20px;
+  background: var(--surface-white);
+  border: 3px solid var(--sand-border);
+  box-shadow: 0 4px 0 var(--sand-lip);
+}
+
+.nc-customer-card.tone-coral   { border-color: #FECDD3; background: linear-gradient(135deg, #FFFDF9, #FFF1F2); }
+.nc-customer-card.tone-amber   { border-color: #FDE68A; background: linear-gradient(135deg, #FFFDF9, #FFFBEB); }
+.nc-customer-card.tone-emerald { border-color: #A7F3D0; background: linear-gradient(135deg, #FFFDF9, #ECFDF5); }
+
+.nc-avatar-svg {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.14);
+}
+
+.nc-customer-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.nc-customer-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.nc-phase-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #FFF1F2;
+  color: #BE123C;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.74rem;
+}
+
+.nc-role-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.74rem;
+}
+
+.nc-role-chip.tone-coral   { background: #FB7185; color: #FFFFFF; }
+.nc-role-chip.tone-amber   { background: #F59E0B; color: #FFFFFF; }
+.nc-role-chip.tone-emerald { background: #10B981; color: #FFFFFF; }
+
+.nc-customer-name {
+  font-family: var(--font-heading);
+  font-size: 1.12rem;
+  line-height: 1.2;
+  color: var(--ink-espresso);
+}
+
+.nc-customer-desc {
+  font-size: 0.84rem;
+  color: var(--ink-body);
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+/* Stage 1: Left Dining Scene (Character + Wood Table + Plate) + Right Ingredient Picker */
+.nc-plate-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.14fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.nc-plate-col {
+  display: flex;
+}
+
+.nc-dining-card {
+  width: 100%;
+  border-radius: 26px;
+  overflow: hidden;
+  border: 3px solid var(--sand-border);
+  box-shadow: 0 6px 0 var(--sand-lip);
+  display: flex;
+  flex-direction: column;
+  background: #FFFBF4;
+}
+
+.nc-dining-card.tone-coral   { border-color: #FECDD3; }
+.nc-dining-card.tone-amber   { border-color: #FDE68A; }
+.nc-dining-card.tone-emerald { border-color: #A7F3D0; }
+
+.nc-dining-backdrop {
+  position: relative;
+  padding: 10px 12px 0;
+  background:
+    radial-gradient(circle at 22% 18%, rgba(255, 255, 255, 0.85), transparent 55%),
+    linear-gradient(180deg, #FFF7ED 0%, #FFEDD5 100%);
+  border-bottom: 4px solid #C8925C;
+}
+
+.nc-character-stage {
+  display: grid;
+  grid-template-columns: 142px minmax(0, 1fr);
+  align-items: end;
+  gap: 8px;
+}
+
+.nc-char-frame {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-bottom: -4px;
+}
+
+.nc-char-portrait-svg {
+  width: 144px;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 4px 8px rgba(92, 50, 13, 0.14));
+}
+
+.nc-speech-bubble {
+  position: relative;
+  align-self: center;
+  margin-bottom: 10px;
+  padding: 9px 11px;
+  border-radius: 18px;
+  background: #FFFFFF;
+  border: 2.5px solid #FDBA74;
+  box-shadow: 0 4px 0 rgba(180, 120, 60, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.nc-speech-bubble::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  background: #FFFFFF;
+  border-left: 2.5px solid #FDBA74;
+  border-bottom: 2.5px solid #FDBA74;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.nc-speech-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.nc-speech-name {
+  font-family: var(--font-heading);
+  font-size: 0.94rem;
+  color: var(--ink-espresso);
+}
+
+.nc-speech-kcal {
+  font-family: var(--font-fun);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #C2410C;
+}
+
+.nc-speech-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.nc-speech-focus-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px 2px 3px;
+  border-radius: 999px;
+  background: #FFF7ED;
+  border: 1.5px solid #FED7AA;
+  font-family: var(--font-heading);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--ink-espresso);
+}
+
+.nc-speech-focus-chip .nc-nutri-svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Warm Wooden Dining Table + Plate */
+.nc-table-surface {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px 14px;
+  background: linear-gradient(180deg, #EBC396 0%, #DFAD79 100%);
+  box-shadow: inset 0 4px 0 rgba(255, 245, 230, 0.45);
+  transition: outline-color 0.2s ease, background 0.2s ease;
+}
+
+.nc-table-surface.is-plate-full {
+  box-shadow: inset 0 0 0 3px #F59E0B;
+}
+
+.nc-table-plate-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.nc-cutlery-svg {
+  width: 22px;
+  height: 82px;
+  flex-shrink: 0;
+  opacity: 0.78;
+  filter: drop-shadow(0 2px 2px rgba(92, 50, 13, 0.18));
+}
+
+.nc-plate-ring {
+  width: 100%;
+  max-width: 228px;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  padding: 13px;
+  background: radial-gradient(circle at 35% 28%, #FFFFFF 0%, #FFFDF9 62%, #EFE6D5 100%);
+  border: 5px solid #FFFFFF;
+  box-shadow:
+    inset 0 5px 12px rgba(180, 140, 80, 0.14),
+    0 10px 22px rgba(92, 50, 13, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nc-review-avatar-box {
+  width: 68px;
+  height: 62px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #FFF7ED, #FFEDD5);
+  border: 2.5px solid #FED7AA;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.nc-review-avatar-box .nc-char-portrait-svg {
+  width: 68px;
+}
+
+.nc-plate-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.nc-plate-slot {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  transition: transform 0.18s var(--clay-spring), box-shadow 0.18s ease;
+}
+
+.nc-plate-slot.is-empty {
+  border: 2px dashed #D6CBB8;
+  background: rgba(255, 255, 255, 0.55);
+  color: #94A3B8;
+  font-family: var(--font-fun);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.nc-plate-slot.is-filled {
+  border: 2.5px solid #FFFFFF;
+  background: #FFFFFF;
+  box-shadow: 0 4px 0 #E2D8C7, 0 5px 10px rgba(15, 23, 42, 0.08);
+  cursor: pointer;
+}
+
+.nc-plate-slot.is-just-added {
+  animation: ncSlotPop 0.34s var(--clay-spring);
+}
+
+@keyframes ncSlotPop {
+  0%   { transform: scale(0.55); opacity: 0.35; }
+  65%  { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.nc-plate-slot.is-filled:hover {
+  transform: translateY(-2px) scale(1.04);
+  border-color: #FDA4AF;
+}
+
+.nc-plate-slot.is-filled:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.nc-plate-slot.is-filled .nc-food-svg {
+  width: 36px;
+  height: 36px;
+}
+
+.nc-slot-name {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--ink-espresso);
+  line-height: 1.1;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nc-slot-remove {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #F43F5E;
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  border: 2px solid #FFFFFF;
+}
+
+.nc-plate-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--ink-body);
+}
+
+.nc-plate-count-pill {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 2px solid var(--sand-border);
+  color: var(--ink-espresso);
+  font-weight: 700;
+}
+
+.nc-plate-count-pill.is-full {
+  background: #FEF3C7;
+  border-color: #F59E0B;
+  color: #92400E;
+}
+
+.nc-plate-tap-hint {
+  font-size: 0.74rem;
+  color: #5C320D;
+  font-weight: 700;
+}
+
+.nc-plate-actions {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.nc-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 2.5px solid #D6CBB8;
+  background: #FFFFFF;
+  color: var(--ink-espresso);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+.nc-mini-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.nc-mini-btn:disabled,
+.nc-serve-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.nc-serve-btn {
+  flex: 1;
+  justify-content: center;
+  padding: 9px 16px;
+  font-size: 0.92rem;
+}
+
+.nc-serve-btn.is-ready-perfect {
+  animation: ncServeGlow 1.5s ease-in-out infinite;
+  box-shadow: 0 5px 0 var(--green-lip), 0 0 0 5px rgba(34, 197, 94, 0.28);
+}
+
+@keyframes ncServeGlow {
+  0%, 100% { transform: scale(1); box-shadow: 0 5px 0 var(--green-lip), 0 0 0 4px rgba(34, 197, 94, 0.24); }
+  50%      { transform: scale(1.03); box-shadow: 0 6px 0 var(--green-lip), 0 0 0 8px rgba(34, 197, 94, 0.36); }
+}
+
+/* Right Column: Ingredient Picker + Category Filter Pills */
+.nc-picker-panel {
+  padding: 12px;
+  border-radius: 24px;
+  background: var(--surface-white);
+  border: 3px solid var(--sand-border);
+  box-shadow: 0 6px 0 var(--sand-lip);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nc-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nc-filter-bar {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.nc-filter-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 2px solid var(--sand-border);
+  background: #FFFBF4;
+  color: var(--ink-body);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.76rem;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.nc-filter-pill:hover {
+  transform: translateY(-1px);
+  border-color: #FDBA74;
+}
+
+.nc-filter-pill:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.nc-filter-pill.active {
+  background: linear-gradient(180deg, #FB7185, #F97316);
+  border-color: #FFFFFF;
+  color: #FFFFFF;
+  box-shadow: 0 3px 0 #C2410C;
+}
+
+.nc-ingredients-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.nc-food-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 7px 5px 6px;
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 2.5px solid var(--sand-border);
+  box-shadow: 0 4px 0 var(--sand-lip);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  transition: transform 0.15s var(--clay-spring), border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.nc-food-card:hover {
+  transform: translateY(-2px);
+  border-color: #FDBA74;
+}
+
+.nc-food-card:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+.nc-food-card:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.nc-food-card.has-on-plate {
+  border-color: #4ADE80;
+  background: #F0FDF4;
+}
+
+.nc-food-card.tone-danger {
+  background: #FFF5F5;
+  border-color: #FECACA;
+}
+
+.nc-food-card.tone-danger.has-on-plate {
+  border-color: #F43F5E;
+}
+
+.nc-count-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #16A34A;
+  color: #FFFFFF;
+  border: 2px solid #FFFFFF;
+  font-family: var(--font-fun);
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
+}
+
+.nc-food-card.tone-danger .nc-count-badge {
+  background: #E11D48;
+}
+
+.nc-food-svg {
+  width: 38px;
+  height: 38px;
+  display: block;
+}
+
+.nc-food-name {
+  font-family: var(--font-heading);
+  font-size: 0.76rem;
+  color: var(--ink-espresso);
+  line-height: 1.15;
+  text-align: center;
+}
+
+.nc-boost-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+}
+
+.nc-boost-chip {
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 999px;
+  line-height: 1.25;
+}
+
+.nc-boost-chip.tone-amber   { background: #FEF3C7; color: #92400E; }
+.nc-boost-chip.tone-coral   { background: #FFE4E6; color: #BE123C; }
+.nc-boost-chip.tone-emerald { background: #DCFCE7; color: #15803D; }
+.nc-boost-chip.tone-violet  { background: #EDE9FE; color: #6D28D9; }
+.nc-boost-chip.tone-sky     { background: #E0F2FE; color: #0369A1; }
+.nc-boost-chip.tone-danger  { background: #FEE2E2; color: #B91C1C; }
+
+.nc-food-kcal {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+/* Bottom Full-Width 7-Gauge Nutrient Panel (Energy full row + 3x2 Nutrients grid) */
+.nc-gauges-panel {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 20px;
+  background: var(--surface-white);
+  border: 2.5px solid var(--sand-border);
+  box-shadow: 0 5px 0 var(--sand-lip);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.nc-gauges-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--ink-espresso);
+}
+
+.nc-matched-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #EFF6FF;
+  color: #1D4ED8;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.nc-matched-pill.is-perfect {
+  background: #DCFCE7;
+  color: #15803D;
+}
+
+.nc-nutrients-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px 14px;
+}
+
+.nc-gauge-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.nc-gauge-energy {
+  padding-bottom: 6px;
+  border-bottom: 1.5px dashed #E8DFCE;
+}
+
+.nc-gauge-energy .nc-gauge-track {
+  height: 14px;
+}
+
+.nc-gauge-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 0.78rem;
+}
+
+.nc-gauge-label {
+  font-weight: 700;
+  color: var(--ink-espresso);
+}
+
+.nc-gauge-nums {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-body);
+}
+
+.nc-gauge-nums strong {
+  color: var(--ink-espresso);
+}
+
+.nc-gauge-nums small {
+  color: var(--ink-muted);
+  font-size: 0.7rem;
+}
+
+.nc-gauge-pill {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.nc-gauge-pill.is-low  { background: #E0F2FE; color: #0369A1; }
+.nc-gauge-pill.is-ok   { background: #DCFCE7; color: #15803D; }
+.nc-gauge-pill.is-high { background: #FFE4E6; color: #BE123C; }
+
+.nc-gauge-track {
+  position: relative;
+  height: 11px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  overflow: hidden;
+  border: 1.5px solid #E2E8F0;
+}
+
+.nc-gauge-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(34, 197, 94, 0.24);
+  border-left: 2px solid #16A34A;
+  border-right: 2px solid #16A34A;
+  z-index: 1;
+}
+
+.nc-gauge-fill {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--bar-color, #F97316);
+  transition: width 0.24s ease, background-color 0.2s ease;
+}
+
+.nc-gauge-fill.is-ok   { background: #22C55E; }
+.nc-gauge-fill.is-high { background: #EF4444; }
+
+/* Stage 1 Review Screen (Text-Less Visual Nutrient Cards) */
+.nc-review-card {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 16px;
+  border-radius: 26px;
+  background: var(--surface-white);
+  border: 3px solid var(--sand-border);
+  box-shadow: 0 7px 0 var(--sand-lip);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.nc-review-hero-minimal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 2px dashed var(--sand-border);
+}
+
+.nc-review-who {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.nc-review-name {
+  font-family: var(--font-heading);
+  font-size: 1.22rem;
+  color: var(--ink-espresso);
+  margin-top: 2px;
+}
+
+.nc-review-score-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.nc-score-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #EFF6FF;
+  border: 2.5px solid #BFDBFE;
+  color: #1D4ED8;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.94rem;
+}
+
+.nc-score-badge.is-perfect {
+  background: #DCFCE7;
+  border-color: #4ADE80;
+  color: #15803D;
+}
+
+.nc-score-badge.is-pts {
+  background: #FEF3C7;
+  border-color: #FCD34D;
+  color: #92400E;
+}
+
+/* Top Full-Width Energy Summary Card */
+.nc-review-energy-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 20px;
+  border: 2.5px solid var(--sand-border);
+  box-shadow: 0 4px 0 rgba(15, 23, 42, 0.07);
+}
+
+.nc-review-energy-card.is-ok,
+.nc-review-nutri-card.is-ok {
+  background: linear-gradient(180deg, #FFFFFF, #F0FDF4);
+  border-color: #86EFAC;
+}
+
+.nc-review-energy-card.is-low,
+.nc-review-nutri-card.is-low {
+  background: linear-gradient(180deg, #FFFFFF, #F0F9FF);
+  border-color: #7DD3FC;
+}
+
+.nc-review-energy-card.is-high,
+.nc-review-nutri-card.is-high {
+  background: linear-gradient(180deg, #FFFFFF, #FFF1F2);
+  border-color: #FDA4AF;
+}
+
+.nc-review-energy-left,
+.nc-review-energy-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* 3x2 Nutrient Cards Grid */
+.nc-review-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.nc-review-nutri-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 11px 12px;
+  border-radius: 18px;
+  border: 2.5px solid var(--sand-border);
+  box-shadow: 0 4px 0 rgba(15, 23, 42, 0.06);
+}
+
+.nc-review-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.nc-review-icon-box {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.nc-nutri-svg {
+  width: 34px;
+  height: 34px;
+  display: block;
+}
+
+.nc-review-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.74rem;
+}
+
+.nc-review-status-pill.is-ok   { background: #DCFCE7; color: #15803D; }
+.nc-review-status-pill.is-low  { background: #E0F2FE; color: #0369A1; }
+.nc-review-status-pill.is-high { background: #FFE4E6; color: #BE123C; }
+
+.nc-review-card-name {
+  font-family: var(--font-heading);
+  font-size: 0.94rem;
+  color: var(--ink-espresso);
+  line-height: 1.2;
+}
+
+.nc-review-card-val {
+  display: block;
+  font-family: var(--font-fun);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink-body);
+}
+
+.nc-review-card-val small {
+  color: var(--ink-muted);
+  font-weight: 600;
+  font-size: 0.74rem;
+}
+
+.nc-review-short-tip {
+  margin-top: 2px;
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.nc-review-short-tip.is-ok   { color: #15803D; }
+.nc-review-short-tip.is-low  { color: #0369A1; }
+.nc-review-short-tip.is-high { color: #BE123C; }
+
+.nc-review-next {
+  display: flex;
+  justify-content: center;
+  padding-top: 4px;
+}
+
+/* ==================== STAGE 2: ANATOMICAL DIGESTIVE TRACK ==================== */
+.nc-digest-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.nc-digest-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.nc-bolus-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  border-radius: 18px;
+  background: var(--surface-white);
+  border: 3px solid var(--sand-border);
+  box-shadow: 0 4px 0 var(--sand-lip);
+}
+
+.nc-bolus-mini-svg {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+}
+
+.nc-bolus-title {
+  font-family: var(--font-heading);
+  font-size: 1.08rem;
+  color: var(--ink-espresso);
+}
+
+.nc-bolus-title small {
+  font-size: 0.82rem;
+  color: var(--ink-body);
+  font-weight: 600;
+}
+
+.nc-speed-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 16px;
+  border: 2.5px solid #CBD5E1;
+  background: #FFFFFF;
+  color: var(--ink-espresso);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.84rem;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #CBD5E1;
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+
+.nc-speed-btn:hover {
+  transform: translateY(-1px);
+}
+
+.nc-speed-btn.is-slow {
+  background: #E0F2FE;
+  border-color: #38BDF8;
+  color: #0369A1;
+  box-shadow: 0 4px 0 #7DD3FC;
+}
+
+.nc-speed-btn.is-hint-on {
+  background: #FEF3C7;
+  border-color: #F59E0B;
+  color: #92400E;
+  box-shadow: 0 4px 0 #FCD34D;
+}
+
+.nc-topbar-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  color: #FFFFFF;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.nc-topbar-toggle:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.34);
+}
+
+.nc-topbar-toggle:focus-visible {
+  outline: 3px solid #FFFFFF;
+  outline-offset: 2px;
+}
+
+.nc-topbar-toggle.is-hint-on {
+  background: #FEF3C7;
+  border-color: #FFFFFF;
+  color: #92400E;
+}
+
+.nc-topbar-toggle.is-slow {
+  background: #E0F2FE;
+  border-color: #FFFFFF;
+  color: #0369A1;
+}
+
+/* 3-Column Dark-Plum Anatomical Stage (matches reference image) */
+.nc-anatomy-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: 202px minmax(0, 1fr) 236px;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 14px;
+  border-radius: 26px;
+  background: radial-gradient(circle at 50% 38%, #632D49 0%, #4A2037 56%, #341326 100%);
+  border: 3px solid #7C3D5E;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.14),
+    0 7px 0 #260D1C;
+  overflow: hidden;
+}
+
+/* Left Column: 3 Organ Callout Cards */
+.nc-callouts-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 18px 0;
+}
+
+.nc-callout-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 10px 10px 12px;
+  border-radius: 18px;
+  background: rgba(255, 253, 249, 0.96);
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 5px 0 rgba(24, 8, 18, 0.35);
+  transition: transform 0.2s var(--clay-spring), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.nc-callout-card.is-zone-active {
+  border-color: #4ADE80;
+  transform: translateX(4px) scale(1.03);
+  box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.32), 0 6px 16px rgba(0, 0, 0, 0.32);
+}
+
+.nc-callout-card.is-hit-glow {
+  border-color: #FDE047;
+  background: #FEFCE8;
+  box-shadow: 0 0 0 4px rgba(253, 224, 71, 0.4), 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+
+.nc-callout-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nc-callout-title {
+  font-family: var(--font-heading);
+  font-size: 0.92rem;
+  color: var(--ink-espresso);
+  line-height: 1.2;
+}
+
+.nc-callout-en {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.nc-callout-hint {
+  display: none;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1.5px dashed #E2E8F0;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #9A3412;
+  line-height: 1.25;
+}
+
+.nc-callout-card.is-hint-open .nc-callout-hint,
+.nc-anatomy-stage.hints-visible .nc-callout-hint {
+  display: block;
+}
+
+.nc-callout-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.18);
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.nc-callout-icon-svg {
+  width: 34px;
+  height: 34px;
+  display: block;
+}
+
+/* Center Column: Vertical Human Anatomy SVG */
+.nc-body-col {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nc-anatomy-svg {
+  width: 100%;
+  max-width: 330px;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.nc-organ-glow {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.nc-organ-svg.is-zone-active .nc-organ-glow {
+  opacity: 1;
+}
+
+.nc-organ-svg.is-zone-active path {
+  filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.85));
+}
+
+.nc-perfect-burst {
+  animation: ncPerfectPop 0.36s var(--clay-spring) both;
+}
+
+.nc-perfect-svg-txt {
+  font-family: var(--font-fun);
+  font-size: 16px;
+  font-weight: 700;
+  fill: #FEF08A;
+  stroke: #9A3412;
+  stroke-width: 3.5px;
+  paint-order: stroke;
+  letter-spacing: 0.5px;
+}
+
+@keyframes ncPerfectPop {
+  0%   { opacity: 0; }
+  65%  { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+/* Right Column: COMBO xN -> Incoming Food -> Stage 1 Meal Queue -> Live Status */
+.nc-combo-col {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+}
+
+.nc-combo-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 9px 10px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(253, 224, 71, 0.35);
+  text-align: center;
+  transition: transform 0.2s var(--clay-spring), border-color 0.2s ease;
+}
+
+.nc-combo-box.is-hot {
+  background: radial-gradient(circle, rgba(253, 224, 71, 0.24), rgba(255, 255, 255, 0.06));
+  border-color: #FDE047;
+}
+
+.nc-combo-box.is-pop {
+  animation: ncComboBounce 0.34s var(--clay-spring);
+}
+
+@keyframes ncComboBounce {
+  0%   { transform: scale(0.9); }
+  60%  { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+.nc-combo-label {
+  font-family: var(--font-fun);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #FEF08A;
+}
+
+.nc-combo-num {
+  font-family: var(--font-fun);
+  font-size: 2rem;
+  line-height: 1.02;
+  color: #FDE047;
+  text-shadow: 0 3px 0 #9A3412, 0 0 16px rgba(253, 224, 71, 0.55);
+}
+
+.nc-combo-pts {
+  margin-top: 2px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(253, 224, 71, 0.22);
+  color: #FEF9C3;
+  font-family: var(--font-fun);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.nc-combo-pts.is-muted {
+  background: rgba(255, 255, 255, 0.14);
+  color: #F8FAFC;
+}
+
+/* Incoming Food Card (Right under COMBO) */
+.nc-incoming-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border-radius: 16px;
+  background: rgba(255, 253, 249, 0.97);
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 4px 0 rgba(24, 8, 18, 0.35);
+}
+
+.nc-incoming-card.tone-carb    { border-color: #7DD3FC; }
+.nc-incoming-card.tone-protein { border-color: #FDA4AF; }
+.nc-incoming-card.tone-fat     { border-color: #FDE047; }
+
+.nc-incoming-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: #FFF7ED;
+  border: 2px solid #FED7AA;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.nc-incoming-icon .nc-food-svg,
+.nc-incoming-icon .nc-bolus-mini-svg {
+  width: 36px;
+  height: 36px;
+}
+
+.nc-incoming-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nc-incoming-kicker {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #BE123C;
+  line-height: 1.2;
+}
+
+.nc-incoming-nutrient {
+  font-family: var(--font-heading);
+  font-size: 0.96rem;
+  color: var(--ink-espresso);
+  line-height: 1.2;
+}
+
+.nc-incoming-source {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink-body);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Stage 1 Chosen Meal Queue Card */
+.nc-meal-queue-card {
+  padding: 8px 9px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nc-meal-queue-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-heading);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #FEF3C7;
+}
+
+.nc-meal-queue-head small {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.7rem;
+}
+
+.nc-meal-queue-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.nc-meal-chip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 4px 3px;
+  border-radius: 11px;
+  background: rgba(255, 253, 249, 0.92);
+  border: 2px solid transparent;
+  transition: transform 0.18s var(--clay-spring), border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.nc-meal-chip .nc-food-svg {
+  width: 26px;
+  height: 26px;
+}
+
+.nc-meal-chip-name {
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: var(--ink-espresso);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nc-meal-chip.is-active-food {
+  border-color: #FDE047;
+  background: #FEFCE8;
+  transform: scale(1.06);
+  box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.45);
+}
+
+.nc-meal-chip.is-done-food {
+  opacity: 0.74;
+  border-color: #4ADE80;
+  background: #DCFCE7;
+}
+
+.nc-meal-done-dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #16A34A;
+  color: #FFFFFF;
+  font-size: 0.62rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid #FFFFFF;
+}
+
+.nc-result-bubble {
+  padding: 12px 12px;
+  border-radius: 18px;
+  background: rgba(255, 253, 249, 0.96);
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 5px 0 rgba(24, 8, 18, 0.35);
+  font-size: 0.82rem;
+  color: var(--ink-espresso);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nc-result-bubble.is-ok {
+  background: #DCFCE7;
+  border-color: #4ADE80;
+  color: #14532D;
+}
+
+.nc-result-bubble.is-oops {
+  background: #FEF3C7;
+  border-color: #FBBF24;
+  color: #78350F;
+}
+
+.nc-result-bubble-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-family: var(--font-heading);
+  font-size: 0.86rem;
+  line-height: 1.25;
+}
+
+.nc-result-bubble p {
+  font-size: 0.78rem;
+  line-height: 1.38;
+}
+
+.nc-organ-live-pill {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  color: #475569;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.76rem;
+}
+
+.nc-organ-live-pill.is-in-zone {
+  background: #DCFCE7;
+  color: #15803D;
+}
+
+/* Stage 2: 3-Second Ingredient Spotlight Overlay */
+.nc-intro-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(28, 10, 22, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.nc-intro-card {
+  width: 100%;
+  max-width: 340px;
+  padding: 18px 20px;
+  border-radius: 26px;
+  background: var(--bg-cream-card);
+  border: 4px solid #FFFFFF;
+  box-shadow: 0 9px 0 rgba(20, 6, 15, 0.42), 0 22px 44px rgba(0, 0, 0, 0.42);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+  text-align: center;
+  animation: ncIntroPop 0.28s var(--clay-spring) both;
+}
+
+.nc-intro-card.tone-carb    { border-color: #BAE6FD; }
+.nc-intro-card.tone-protein { border-color: #FECDD3; }
+.nc-intro-card.tone-fat     { border-color: #FEF08A; }
+
+@keyframes ncIntroPop {
+  0%   { opacity: 0; transform: scale(0.86) translateY(8px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.nc-intro-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.nc-intro-countdown {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #FDE047, #F59E0B);
+  border: 3px solid #FFFFFF;
+  color: #422006;
+  font-family: var(--font-fun);
+  font-weight: 700;
+  font-size: 1.25rem;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 0 #B45309;
+}
+
+.nc-intro-icon {
+  width: 96px;
+  height: 96px;
+  border-radius: 26px;
+  background: #FFF7ED;
+  border: 3px solid #FED7AA;
+  box-shadow: inset 0 3px 0 #FFFFFF, 0 5px 14px rgba(15, 23, 42, 0.12);
+  display: grid;
+  place-items: center;
+}
+
+.nc-intro-icon .nc-food-svg,
+.nc-intro-icon .nc-bolus-mini-svg {
+  width: 78px;
+  height: 78px;
+}
+
+.nc-intro-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.nc-intro-food-title {
+  font-family: var(--font-heading);
+  font-size: 1.38rem;
+  line-height: 1.2;
+  color: var(--ink-espresso);
+}
+
+.nc-intro-nutrient-pill {
+  padding: 4px 13px;
+  border-radius: 999px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.nc-intro-nutrient-pill.tone-carb    { background: #E0F2FE; color: #0369A1; }
+.nc-intro-nutrient-pill.tone-protein { background: #FFE4E6; color: #BE123C; }
+.nc-intro-nutrient-pill.tone-fat     { background: #FEF9C3; color: #854D0E; }
+
+.nc-intro-bar-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: #E2E8F0;
+  overflow: hidden;
+}
+
+.nc-intro-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #F59E0B;
+}
+
+.nc-intro-bar-fill.tone-carb    { background: linear-gradient(90deg, #38BDF8, #0284C7); }
+.nc-intro-bar-fill.tone-protein { background: linear-gradient(90deg, #FB7185, #E11D48); }
+.nc-intro-bar-fill.tone-fat     { background: linear-gradient(90deg, #FDE047, #EAB308); }
+
+.nc-intro-skip-btn {
+  padding: 8px 20px;
+  font-size: 0.9rem;
+}
+
+/* 3 Enzyme Release Controls (Sky / Coral Red / Golden Yellow) */
+.nc-enzyme-bar {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.nc-enzyme-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 20px;
+  border: 3px solid #FFFFFF;
+  color: #FFFFFF;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.16s var(--clay-spring), filter 0.16s ease, opacity 0.16s ease;
+}
+
+.nc-enzyme-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+}
+
+.nc-enzyme-btn:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.nc-enzyme-btn:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.nc-enzyme-btn:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+.nc-enzyme-btn.tone-sky {
+  background: linear-gradient(180deg, #38BDF8, #0284C7);
+  box-shadow: 0 5px 0 #0369A1;
+}
+
+.nc-enzyme-btn.tone-coral {
+  background: linear-gradient(180deg, #FB7185, #E11D48);
+  box-shadow: 0 5px 0 #9F1239;
+}
+
+.nc-enzyme-btn.tone-yellow {
+  background: linear-gradient(180deg, #FEF08A, #FACC15);
+  box-shadow: 0 5px 0 #A16207;
+  color: #422006;
+}
+
+.nc-enzyme-btn.tone-yellow .nc-enzyme-icon {
+  background: rgba(161, 98, 7, 0.16);
+}
+
+.nc-enzyme-btn.tone-yellow .nc-enzyme-copy small {
+  color: #713F12;
+}
+
+.nc-enzyme-btn.tone-yellow .nc-key-cap {
+  background: rgba(161, 98, 7, 0.18);
+  color: #422006;
+}
+
+.nc-enzyme-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.24);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.nc-enzyme-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nc-enzyme-copy strong {
+  font-family: var(--font-heading);
+  font-size: 0.98rem;
+  line-height: 1.2;
+}
+
+.nc-enzyme-copy small {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.nc-key-cap {
+  margin-left: auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.26);
+  font-family: var(--font-fun);
+  font-weight: 700;
+  font-size: 0.8rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+/* ==================== UNIT 1: IN-GAME SPOTLIGHT TOUR (REAL UI) ==================== */
+.nc-tour-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  pointer-events: auto;
+}
+
+.nc-tour-spotlight {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 24px;
+  border: 3.5px solid #FDE047;
+  box-shadow:
+    0 0 0 9999px rgba(15, 23, 42, 0.72),
+    0 0 0 6px rgba(253, 224, 71, 0.28),
+    0 0 28px rgba(253, 224, 71, 0.55);
+  pointer-events: none;
+  transition: left 0.24s ease, top 0.24s ease, width 0.24s ease, height 0.24s ease;
+}
+
+.nc-tour-popover {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 155;
+  width: min(340px, calc(100vw - 24px));
+  padding: 16px 18px;
+  border-radius: 24px;
+  background: var(--bg-cream-card);
+  border: 3.5px solid #FFFFFF;
+  box-shadow: 0 8px 0 var(--sand-lip), 0 20px 44px rgba(15, 23, 42, 0.42);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: left 0.22s ease, top 0.22s ease;
+  animation: ncIntroPop 0.24s var(--clay-spring) both;
+}
+
+.nc-tour-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.nc-tour-skip-btn {
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 2px solid var(--sand-border);
+  background: #FFFFFF;
+  color: var(--ink-body);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.nc-tour-skip-btn:hover {
+  background: #FFF1F2;
+  border-color: #FDA4AF;
+  color: #BE123C;
+}
+
+.nc-tour-skip-btn:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.nc-tour-title {
+  font-family: var(--font-heading);
+  font-size: 1.12rem;
+  line-height: 1.25;
+  color: var(--ink-espresso);
+}
+
+.nc-tour-desc {
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--ink-body);
+  font-weight: 600;
+}
+
+.nc-tour-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.nc-tour-dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.nc-tour-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #CBD5E1;
+  transition: width 0.18s ease, background 0.18s ease;
+}
+
+.nc-tour-dot.active {
+  width: 20px;
+  background: #F97316;
+}
+
+.nc-tour-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nc-tour-cta {
+  padding: 7px 14px;
+  font-size: 0.86rem;
+}
+
+/* ==================== RESPONSIVE BREAKPOINTS (768px & 375px) ==================== */
+@media (max-width: 820px) {
+  .nc-plate-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .nc-plate-ring {
+    max-width: 255px;
+  }
+
+  .nc-ingredients-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .nc-nutrients-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .nc-anatomy-stage {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 14px 12px;
+  }
+
+  .nc-body-col {
+    order: 1;
+  }
+
+  .nc-anatomy-svg {
+    max-width: 275px;
+  }
+
+  .nc-leader-lines {
+    display: none;
+  }
+
+  .nc-callouts-col {
+    order: 2;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 0;
+  }
+
+  .nc-callout-card {
+    padding: 8px;
+    flex-direction: column-reverse;
+    text-align: center;
+    gap: 4px;
+  }
+
+  .nc-callout-card.is-zone-active {
+    transform: translateY(-2px) scale(1.02);
+  }
+
+  .nc-combo-col {
+    order: 3;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .nc-meal-queue-card,
+  .nc-result-bubble {
+    grid-column: 1 / -1;
+  }
+
+  .nc-meal-queue-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .nc-enzyme-bar {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 580px) {
+  .ig-stage-body {
+    padding: 12px;
+  }
+
+  .ig-tray-bar {
+    padding: 12px;
+  }
+
+  .nc-customer-card {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .nc-avatar-svg {
+    width: 54px;
+    height: 54px;
+  }
+
+  .nc-customer-name {
+    font-size: 1.08rem;
+  }
+
+  .nc-plate-ring {
+    max-width: 215px;
+    padding: 12px;
+  }
+
+  .nc-cutlery-svg {
+    display: none;
+  }
+
+  .nc-character-stage {
+    grid-template-columns: 118px minmax(0, 1fr);
+  }
+
+  .nc-char-portrait-svg {
+    width: 118px;
+  }
+
+  .nc-plate-slot.is-filled .nc-food-svg {
+    width: 32px;
+    height: 32px;
+  }
+
+  .nc-ingredients-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .nc-nutrients-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px 10px;
+  }
+
+  .nc-gauge-nums small {
+    display: none;
+  }
+
+  .nc-food-svg {
+    width: 34px;
+    height: 34px;
+  }
+
+  .nc-food-name {
+    font-size: 0.7rem;
+  }
+
+  .nc-anatomy-svg {
+    max-width: 235px;
+  }
+
+  .nc-callout-title {
+    font-size: 0.78rem;
+  }
+
+  .nc-callout-en {
+    display: none;
+  }
+
+  .nc-combo-col {
+    grid-template-columns: 1fr;
+  }
+
+  .nc-meal-queue-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .nc-topbar-toggle {
+    padding: 4px 8px;
+    font-size: 0.72rem;
+    min-height: 32px;
+  }
+
+  .nc-combo-num {
+    font-size: 1.75rem;
+  }
+
+  .nc-key-cap {
+    display: none;
+  }
+
+  .nc-review-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .nc-review-hero-minimal {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .nc-review-energy-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
