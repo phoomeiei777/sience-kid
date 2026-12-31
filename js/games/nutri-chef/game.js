@@ -5,7 +5,7 @@
 (function () {
   const Art = window.ScienceArt;
   const UI = window.ScienceUI;
-  const INTRO_DURATION_MS = 3000;
+  const INTRO_DURATION_MS = 10000;
   let lastCustomerId = null;
   const TOUR_KEYS = {
     plate: 'nc_tour_plate_seen_v1',
@@ -407,7 +407,7 @@
     s.bolusIndex = 0;
     s.bolusProgress = 0;
     s.lastBolusPt = null;
-    s.bolusState = 'intro'; // 'intro' (3s spotlight) | 'moving' | 'resolved'
+    s.bolusState = 'intro'; // 'intro' (10s spotlight) | 'moving' | 'resolved'
     s.digestFeedback = null;
     s.tourStage = 'digest';
     s.tourStep = 0;
@@ -415,7 +415,7 @@
     ctx.render();
   }
 
-  /* ปล่อยก้อนอาหารปัจจุบันให้เริ่มไหลออกจากช่วงหยุดโชว์ 3 วินาที */
+  /* ปล่อยก้อนอาหารปัจจุบันให้เริ่มไหลออกจากช่วงหยุดโชว์ก่อนเริ่ม */
   function releaseCurrentBolus(ctx) {
     const s = ctx.session;
     if (!s || s.phase !== 'digest' || s.bolusState !== 'intro') return;
@@ -1046,7 +1046,7 @@
             <div class="nc-intro-head">
               <span class="nc-phase-chip">เตรียมตัว! ก้อนที่ ${s.bolusIndex + 1}/${s.boluses.length}</span>
               <span class="nc-intro-countdown" aria-live="polite">
-                <span id="nc-intro-num">3</span>
+                <span id="nc-intro-num">${Math.ceil(INTRO_DURATION_MS / 1000)}</span>
               </span>
             </div>
 

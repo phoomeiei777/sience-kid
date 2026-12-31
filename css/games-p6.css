@@ -1642,7 +1642,7 @@
   color: #15803D;
 }
 
-/* Stage 2: 3-Second Ingredient Spotlight Overlay */
+/* Stage 2: 10-Second Ingredient Spotlight Overlay */
 .nc-intro-overlay {
   position: absolute;
   inset: 0;
@@ -1689,15 +1689,15 @@
 }
 
 .nc-intro-countdown {
-  width: 38px;
-  height: 38px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   background: linear-gradient(180deg, #FDE047, #F59E0B);
   border: 3px solid #FFFFFF;
   color: #422006;
   font-family: var(--font-fun);
   font-weight: 700;
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   display: grid;
   place-items: center;
   box-shadow: 0 4px 0 #B45309;
